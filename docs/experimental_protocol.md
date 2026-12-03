@@ -849,7 +849,7 @@ SEEDS = [0, 1, 2]
 | P3 | 四大族的精确成员归属 | T3 | 族级图只能标"参考" |
 | P4 | 是否有同类工作 | T2.5 | 影响定位表述 |
 | P5 | R01/R02/R20 的会议归属 | T2.5 | 只影响引用格式 |
-| **P6** | **MixUp 的 α 默认值** | T4（查官方代码/论文） | 配置错误，需重跑 |
+| **P6** | **MixUp 的 α 默认值** | ✅ **已解决（2026-12-03）**：官方 `facebookresearch/mixup-cifar10/train.py:39` 默认 α=1.0；第 122 行 `lam = np.random.beta(alpha, alpha)`；第 132 行 `mixed_x = lam*x + (1-lam)*x[index,:]` | — |
 | **P7** | **AugMix 的 K / depth / α / severity / λ_JSD / 操作集合** | T4（查 `google-research/augmix`） | 复现失败且无法判断原因 |
 
 > P6/P7 是**本阶段新增的阻塞项**：不确认这些默认值就直接开跑，等于用一个猜测的配置去复现别人的结果。

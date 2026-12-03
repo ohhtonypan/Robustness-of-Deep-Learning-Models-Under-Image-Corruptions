@@ -26,7 +26,13 @@ data:
   total_train: 50000         # CIFAR-10 官方训练集规模
   val_size: 5000             # 从训练集切出（协议 §3.1：CIFAR 没有官方验证集）
   test_size: 10000           # 官方测试集；同时是 CIFAR-10-C 的底图
-  num_workers: 4             # Windows 下 spawn 开销大，不宜过高
+  # 实测（2026-12-03，RTX 4050）：num_workers=0 反而更快
+  #   0 worker : 62.8 s/epoch
+  #   4 worker : 76.8 s/epoch
+  # 原因：Windows 用 spawn 启动 worker，要把 150 MB 的整个 CIFAR 数据集
+  # pickle 给每个 worker，开销盖过了并行收益（图只有 32×32，变换很轻）。
+  num_workers: 0
+  persistent_workers: false  # spawn 下开启会在退出阶段偶发卡死
   pin_memory: true
   download: false            # 训练脚本不得隐式联网
 
@@ -66,3 +72,4 @@ eval:
   severities: [1, 2, 3, 4, 5]
   reference_condition: c1_none   # rCE 的分母基线（协议 §8.2）
   bootstrap_n: 2000
+  ece_bins: 15                   # 期望校准误差的分箱数（文献常用值）

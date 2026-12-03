@@ -172,6 +172,65 @@ class TestBootstrap:
 
 
 # ---------------------------------------------------------------------------
+# 校准指标（ECE / MCE）
+# ---------------------------------------------------------------------------
+class TestCalibration:
+    def test_perfectly_calibrated_gives_zero(self) -> None:
+        """置信度 0.8 的样本里恰好 80% 正确 -> ECE ≈ 0。"""
+        confidences = [0.8] * 100
+        correct = [1] * 80 + [0] * 20
+        assert metrics.expected_calibration_error(confidences, correct) == pytest.approx(0.0, abs=1e-9)
+
+    def test_hand_computed_overconfidence(self) -> None:
+        """置信度 0.9、实际准确率 0.75 -> ECE = |0.75 - 0.9| = 0.15。"""
+        assert metrics.expected_calibration_error([0.9] * 4, [1, 1, 1, 0]) == pytest.approx(0.15)
+
+    def test_hand_computed_underconfidence(self) -> None:
+        """置信度 0.6、实际准确率 1.0 -> ECE = 0.4。"""
+        assert metrics.expected_calibration_error([0.6] * 5, [1] * 5) == pytest.approx(0.4)
+
+    def test_bounded_in_unit_interval(self) -> None:
+        rng = np.random.default_rng(0)
+        conf = rng.random(500)
+        correct = rng.random(500) < conf
+        ece = metrics.expected_calibration_error(conf, correct)
+        assert 0.0 <= ece <= 1.0
+
+    def test_empty_raises(self) -> None:
+        with pytest.raises(ValueError, match="不能为空"):
+            metrics.expected_calibration_error([], [])
+
+    def test_length_mismatch_raises(self) -> None:
+        with pytest.raises(ValueError, match="长度不一致"):
+            metrics.expected_calibration_error([0.5, 0.6], [1])
+
+    def test_out_of_range_confidence_raises(self) -> None:
+        with pytest.raises(ValueError, match=r"\[0,1\]"):
+            metrics.expected_calibration_error([1.5], [1])
+
+    def test_bad_n_bins_raises(self) -> None:
+        with pytest.raises(ValueError, match="n_bins"):
+            metrics.expected_calibration_error([0.5], [1], n_bins=0)
+
+    def test_reliability_table_covers_all_samples(self) -> None:
+        confidences = np.linspace(0.05, 0.95, 100)
+        correct = np.ones(100, dtype=bool)
+        rows = metrics.reliability_table(confidences, correct, n_bins=10)
+        assert sum(r["count"] for r in rows) == 100
+        # 每个非空箱的统计量应自洽
+        for row in rows:
+            assert row["bin_lower"] <= row["mean_confidence"] <= row["bin_upper"] + 1e-9
+
+    def test_mce_is_at_least_ece(self) -> None:
+        """MCE 是"最差那一箱"，而 ECE 是加权平均，所以 MCE >= ECE。"""
+        conf = np.array([0.95] * 50 + [0.55] * 50)
+        correct = np.array([1] * 25 + [0] * 25 + [1] * 40 + [0] * 10, dtype=bool)
+        ece = metrics.expected_calibration_error(conf, correct)
+        mce = metrics.maximum_calibration_error(conf, correct)
+        assert mce >= ece - 1e-9
+
+
+# ---------------------------------------------------------------------------
 # 汇总函数（写进 metrics.json 的结构）
 # ---------------------------------------------------------------------------
 class TestSummarize:

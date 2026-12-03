@@ -1,14 +1,23 @@
 # =============================================================================
 # configs/c3_mixup.yaml —— C3 基础增强 + MixUp
 #
-# 定义：在 C2 的基础上，对每个批次做凸组合
-#       x~ = λ·x_i + (1-λ)·x_j,  y~ = λ·y_i + (1-λ)·y_j,  λ ~ Beta(α, α)
-#       损失为软标签交叉熵。
+# 定义：在 C2 的图像层面增强之上，对每个批次做凸组合
+#       x~ = λ·x_i + (1-λ)·x_{π(i)}，y~ = λ·y_i + (1-λ)·y_{π(i)}
+#       其中 λ ~ Beta(α, α)，π 为批次内随机置换。
+#       损失 = λ·CE(pred, y_i) + (1-λ)·CE(pred, y_{π(i)})
+#       等价于对软标签做交叉熵（见 src/augment.py 的推导）。
 #
-# ⚠️ 待核实：α 的取值必须从 mixup 原论文（R16）的表格或官方代码确认，
-#    不得凭记忆填写。见 docs/experimental_protocol.md 附录 A · P6。
-#    因此下面对 alpha 暂时填 1.0 作为**占位**，并在 _status 中标记：
-#    T4 实现前必须核实并去掉 _status 字段。
+# 与 C2 的**唯一**差别：
+#   * 数据划分、模型结构、优化器、学习率、epoch、batch、种子全部不变；
+#   * 只在每个 batch 送入网络前改写输入与标签（src/augment.py::mixup_batch）；
+#   * 不增加前向次数，因此单 epoch 耗时与 C2 基本一致。
+#
+# α 的取值依据（P6 已解决，非记忆）：
+#   官方参考实现 facebookresearch/mixup-cifar10/train.py
+#     · 第 39 行：parser.add_argument('--alpha', default=1., ...)
+#     · 第 122 行：lam = np.random.beta(alpha, alpha)
+#     · 第 132 行：mixed_x = lam * x + (1 - lam) * x[index, :]
+#   本项目采用相同的默认值 α = 1.0（即 λ ~ Uniform(0,1)）。
 # =============================================================================
 
 extends: base.yaml
@@ -20,6 +29,6 @@ augmentation:
   name: c3_mixup
   mixup:
     alpha: 1.0
-    prob: 1.0          # 每个 batch 都施加
-    _status: "PENDING：alpha=1.0 为占位值，须核实 R16 原文/官方代码后方可定稿"
+    prob: 1.0          # 每个 batch 都施加（官方实现的默认行为）
+    source: "facebookresearch/mixup-cifar10/train.py:39 (--alpha default=1.)"
   augmix: null

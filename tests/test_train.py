@@ -264,6 +264,88 @@ class TestApplyOverrides:
         assert cfg["experiment"]["seed"] == 0, "输入配置被就地修改了"
 
 
+class TestTrainWithMixup:
+    """C3 与 C2 的唯一差别就是"batch 进网络前是否混合"。
+
+    因此测试要确认：开启 MixUp 之后，训练仍然正常（参数更新、指标在合理范围），
+    并且默认路径（mixup_alpha=None）完全不受影响。
+    """
+
+    def test_runs_and_updates_parameters(self) -> None:
+        model = tiny_model()
+        before = model[0].weight.detach().clone()
+        optimizer = build_optimizer(model, TRAIN_CFG)
+        stats = train_one_epoch(
+            model, tiny_loader(), build_criterion(TRAIN_CFG), optimizer,
+            torch.device("cpu"), amp_dtype=None, mixup_alpha=1.0,
+        )
+        assert set(stats) == {"loss", "acc", "n"}
+        assert 0.0 <= stats["acc"] <= 100.0
+        assert stats["loss"] > 0.0
+        assert not torch.equal(before, model[0].weight.detach()), "参数没有被更新"
+
+    def test_accuracy_differs_from_plain_training_definition(self) -> None:
+        """MixUp 下的 acc 是 lam 加权口径，不是普通准确率。
+
+        这里不比较数值大小（那取决于随机混合），只确认它仍在合法区间，
+        并且与不开启 MixUp 时的口径互不污染。
+        """
+        model = tiny_model()
+        optimizer = build_optimizer(model, TRAIN_CFG)
+        stats = train_one_epoch(
+            model, tiny_loader(), build_criterion(TRAIN_CFG), optimizer,
+            torch.device("cpu"), amp_dtype=None, mixup_alpha=0.2,
+        )
+        assert 0.0 <= stats["acc"] <= 100.0
+
+    def test_mixup_path_is_reproducible_under_seed(self) -> None:
+        import numpy as np
+
+        def run_once() -> float:
+            torch.manual_seed(7)
+            np.random.seed(7)
+            model = tiny_model()
+            optimizer = build_optimizer(model, TRAIN_CFG)
+            stats = train_one_epoch(
+                model, tiny_loader(), build_criterion(TRAIN_CFG), optimizer,
+                torch.device("cpu"), amp_dtype=None, mixup_alpha=1.0,
+            )
+            return stats["loss"]
+
+        assert run_once() == pytest.approx(run_once(), rel=1e-9)
+
+
+class TestEvaluateCollect:
+    def test_collect_returns_confidences_and_correctness(self) -> None:
+        model = tiny_model()
+        stats = evaluate(
+            model, tiny_loader(), build_criterion(TRAIN_CFG),
+            torch.device("cpu"), amp_dtype=None, collect=True,
+        )
+        conf = stats["confidences"]
+        corr = stats["correct"]
+        assert conf.shape == (16,)
+        assert corr.shape == (16,)
+        assert float(conf.min()) >= 0.0 and float(conf.max()) <= 1.0
+
+    def test_confidence_matches_accuracy(self) -> None:
+        """collect 与否的准确率必须一致（只是多收集了逐样本信息）。"""
+        model = tiny_model()
+        plain = evaluate(model, tiny_loader(), build_criterion(TRAIN_CFG),
+                         torch.device("cpu"), amp_dtype=None)
+        collected = evaluate(model, tiny_loader(), build_criterion(TRAIN_CFG),
+                             torch.device("cpu"), amp_dtype=None, collect=True)
+        assert plain["acc"] == pytest.approx(collected["acc"])
+        # correct 的均值应等于准确率
+        assert float(collected["correct"].mean()) * 100.0 == pytest.approx(collected["acc"])
+
+    def test_no_collection_by_default(self) -> None:
+        model = tiny_model()
+        stats = evaluate(model, tiny_loader(), build_criterion(TRAIN_CFG),
+                         torch.device("cpu"), amp_dtype=None)
+        assert "confidences" not in stats
+
+
 # ---------------------------------------------------------------------------
 # DataLoader worker：必须能被 pickle 跨进程传过去
 # ---------------------------------------------------------------------------

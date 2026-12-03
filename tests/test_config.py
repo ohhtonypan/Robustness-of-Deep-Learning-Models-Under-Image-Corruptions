@@ -103,13 +103,17 @@ class TestRealConfigs:
         fps = {c: config_fingerprint(load_config(CONFIG_DIR / f"{c}.yaml")) for c in CONDITIONS}
         assert len(set(fps.values())) == len(CONDITIONS), f"指纹重复: {fps}"
 
-    def test_c3_declares_pending_alpha(self) -> None:
-        """C3 的 mixup alpha 在核实前必须带着 PENDING 标记。
+    def test_c3_documents_alpha_source(self) -> None:
+        """C3 的 mixup alpha 必须有可追溯来源（待核实项 P6 已从官方代码解决）。
 
-        这条测试防止有人在没核实原文的情况下悄悄删掉标记，把它当成定稿值。
+        之前这里是断言 `_status` 以 PENDING 开头；核实后改为断言
+        alpha 取值与来源出处都已写死在配置里。
         """
         cfg = load_config(CONFIG_DIR / "c3_mixup.yaml")
-        assert cfg["augmentation"]["mixup"]["_status"].startswith("PENDING")
+        mixup = cfg["augmentation"]["mixup"]
+        assert mixup["alpha"] == pytest.approx(1.0)
+        assert "mixup-cifar10" in mixup["source"], "来源必须指向官方参考实现"
+        assert "_status" not in mixup, "已核实，不应再保留 PENDING 标记"
 
     def test_c4_parameters_are_explicitly_null(self) -> None:
         """C4 的 AugMix 超参在从官方仓库抄录前必须是 null。

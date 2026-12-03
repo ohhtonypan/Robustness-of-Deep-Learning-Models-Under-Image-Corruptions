@@ -198,7 +198,128 @@ def relative_corruption_error(
 
 
 # ---------------------------------------------------------------------------
-# 3. 不确定度
+# 3. 校准指标（ECE）
+# ---------------------------------------------------------------------------
+def expected_calibration_error(
+    confidences: Any,
+    correct: Any,
+    n_bins: int = 15,
+) -> float:
+    """期望校准误差（Expected Calibration Error, ECE）。
+
+    含义
+    ----
+    "模型说 90% 有把握时，它真的对了 90% 吗？"
+
+    计算方式
+    --------
+    把置信度 $\\hat{p}$ 与真实是否正确 $o \\in \\{0,1\\}$ 按置信度分箱：
+
+    $$\\mathrm{ECE} = \\sum_{b=1}^{B} \\frac{|B_b|}{n}
+        \\Big| \\mathrm{acc}(B_b) - \\mathrm{conf}(B_b) \\Big|$$
+
+    其中 $\\mathrm{acc}(B_b)$ 是第 $b$ 箱里的实际准确率，
+    $\\mathrm{conf}(B_b)$ 是该箱里置信度的平均值。
+
+    参数
+    ----
+    confidences : 每个样本的预测置信度（最大 softmax 概率），取值 [0, 1]。
+    correct : 每个样本是否分类正确（bool 或 0/1）。
+    n_bins : 分箱数。15 是文献常用值（R21）。
+
+    返回
+    ----
+    ECE，取值 [0, 1]。报告时通常乘以 100 变成百分数。
+
+    局限（必须知道）
+    ----------------
+    ECE 是一个**分箱估计**，对 `n_bins` 敏感；且它把所有样本压成一个标量，
+    可能掩盖"某些置信区间的校准很好、另一些很差"的情况。
+    因此同时提供 `reliability_table` 供画可靠性图。
+
+    >>> ece = expected_calibration_error([0.9, 0.9, 0.9, 0.9], [1, 1, 1, 0])
+    >>> round(ece, 3)   # 置信度 0.9，实际准确率 0.75
+    0.15
+    """
+    conf = np.asarray(confidences, dtype=np.float64).ravel()
+    obs = np.asarray(correct).ravel().astype(np.float64)
+
+    if conf.size == 0:
+        raise ValueError("confidences 不能为空")
+    if conf.size != obs.size:
+        raise ValueError(f"长度不一致: {conf.size} vs {obs.size}")
+    if conf.min() < -1e-12 or conf.max() > 1 + 1e-12:
+        raise ValueError(
+            f"置信度必须在 [0,1]，实际范围 [{conf.min():.4f}, {conf.max():.4f}]"
+        )
+    if n_bins < 1:
+        raise ValueError(f"n_bins 必须 >= 1，收到 {n_bins}")
+
+    # 等宽分箱：[0, 1/B), [1/B, 2/B), ..., [(B-1)/B, 1]
+    edges = np.linspace(0.0, 1.0, n_bins + 1)
+    bin_index = np.clip(np.digitize(conf, edges) - 1, 0, n_bins - 1)
+
+    ece = 0.0
+    for b in range(n_bins):
+        mask = bin_index == b
+        if not mask.any():
+            continue
+        weight = mask.sum() / conf.size
+        ece += weight * abs(obs[mask].mean() - conf[mask].mean())
+    return float(ece)
+
+
+def reliability_table(
+    confidences: Any,
+    correct: Any,
+    n_bins: int = 15,
+) -> list[dict[str, float]]:
+    """生成可靠性图（reliability diagram）所需的逐箱统计。
+
+    返回每个非空箱的 {bin_lower, bin_upper, count, mean_confidence, accuracy}。
+    空箱不返回（否则画图时会出现假的 0 点）。
+    """
+    conf = np.asarray(confidences, dtype=np.float64).ravel()
+    obs = np.asarray(correct).ravel().astype(np.float64)
+    if conf.size != obs.size:
+        raise ValueError(f"长度不一致: {conf.size} vs {obs.size}")
+
+    edges = np.linspace(0.0, 1.0, n_bins + 1)
+    bin_index = np.clip(np.digitize(conf, edges) - 1, 0, n_bins - 1)
+
+    rows: list[dict[str, float]] = []
+    for b in range(n_bins):
+        mask = bin_index == b
+        if not mask.any():
+            continue
+        rows.append({
+            "bin_lower": float(edges[b]),
+            "bin_upper": float(edges[b + 1]),
+            "count": int(mask.sum()),
+            "mean_confidence": float(conf[mask].mean()),
+            "accuracy": float(obs[mask].mean()),
+        })
+    return rows
+
+
+def maximum_calibration_error(
+    confidences: Any,
+    correct: Any,
+    n_bins: int = 15,
+) -> float:
+    """最大校准误差（MCE）：最差那一箱的 |acc − conf|。
+
+    与 ECE 的区别：ECE 按样本数加权（大箱影响大），MCE 只看最坏的箱。
+    两者一起看，可以区分"整体偏移"与"局部极端不校准"。
+    """
+    rows = reliability_table(confidences, correct, n_bins)
+    if not rows:
+        raise ValueError("没有非空分箱")
+    return float(max(abs(r["accuracy"] - r["mean_confidence"]) for r in rows))
+
+
+# ---------------------------------------------------------------------------
+# 4. 不确定度
 # ---------------------------------------------------------------------------
 def bootstrap_mean_ci(
     values: Any,
@@ -243,7 +364,7 @@ def bootstrap_mean_ci(
 
 
 # ---------------------------------------------------------------------------
-# 4. 一次性汇总
+# 5. 一次性汇总
 # ---------------------------------------------------------------------------
 def summarize_corruption_results(
     cell_accuracy: Any,

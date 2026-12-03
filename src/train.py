@@ -49,8 +49,10 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
 
+from src.augment import mixup_batch, mixup_correct, mixup_loss
 from src.config import config_fingerprint, describe, load_config, resolve_paths, save_config
 from src.data import CONDITIONS, load_or_compute_norm_stats, prepare_datasets
+from src.metrics import expected_calibration_error, maximum_calibration_error
 from src.models import build_model, count_parameters
 from src.utils import (
     append_csv_row,
@@ -200,6 +202,7 @@ def train_one_epoch(
     device: torch.device,
     amp_dtype: torch.dtype | None,
     grad_clip: float | None = None,
+    mixup_alpha: float | None = None,
 ) -> dict[str, float]:
     """训练一个 epoch，返回平均损失与准确率。
 
@@ -208,29 +211,44 @@ def train_one_epoch(
     amp_dtype : `torch.bfloat16` 等；None 表示关闭混合精度。
         用 bfloat16 时**不需要** GradScaler：bf16 的指数范围与 fp32 相同，
         不存在 fp16 那种梯度下溢问题。
+    mixup_alpha : 为 None 时按普通训练（C1/C2）；
+        给定值时对该 batch 施加 MixUp（C3）。默认 None，保持向后兼容。
 
     返回
     ----
     {"loss": 平均交叉熵, "acc": 准确率百分数, "n": 样本数}
+
+    注意 MixUp 下 `acc` 的含义
+    -------------------------
+    混合样本没有唯一真标签，因此按官方实现的口径统计：
+    `acc = lam * P(预测==y_a) + (1-lam) * P(预测==y_b)`。
+    这个数可与不做 MixUp 的条件横向比较量级，但**不是**真实分类准确率。
+    真实准确率只在验证集/测试集上（不混合）测量。
     """
     model.train()
     running_loss = 0.0
-    correct = 0
+    correct = 0.0
     total = 0
 
     for images, targets in loader:
         images = images.to(device, non_blocking=True)
         targets = targets.to(device, non_blocking=True)
 
+        # ---- MixUp：在 forward 之前改写 batch 与标签 ----
+        if mixup_alpha is not None:
+            images, targets_a, targets_b, lam = mixup_batch(images, targets, mixup_alpha)
+
         optimizer.zero_grad(set_to_none=True)
 
         if amp_dtype is not None:
             with torch.autocast(device_type=device.type, dtype=amp_dtype):
                 logits = model(images)
-                loss = criterion(logits, targets)
+                loss = (mixup_loss(criterion, logits, targets_a, targets_b, lam)
+                        if mixup_alpha is not None else criterion(logits, targets))
         else:
             logits = model(images)
-            loss = criterion(logits, targets)
+            loss = (mixup_loss(criterion, logits, targets_a, targets_b, lam)
+                    if mixup_alpha is not None else criterion(logits, targets))
 
         loss.backward()
         if grad_clip is not None:
@@ -240,7 +258,10 @@ def train_one_epoch(
         # loss 是 batch 内的平均值，按样本数加权还原总和
         batch_n = targets.size(0)
         running_loss += float(loss.detach()) * batch_n
-        correct += int((logits.detach().argmax(dim=1) == targets).sum().item())
+        if mixup_alpha is not None:
+            correct += mixup_correct(logits.detach(), targets_a, targets_b, lam)
+        else:
+            correct += float((logits.detach().argmax(dim=1) == targets).sum().item())
         total += batch_n
 
     return {
@@ -257,16 +278,29 @@ def evaluate(
     criterion: nn.Module,
     device: torch.device,
     amp_dtype: torch.dtype | None,
-) -> dict[str, float]:
+    collect: bool = False,
+) -> dict:
     """在一个数据集上评估（不更新参数、不建计算图）。
 
     评估模式会切换 BatchNorm 的统计量为滑动平均、关闭 Dropout。
     这里用 `model.eval()` 显式切换，`@torch.no_grad()` 减少显存占用。
+
+    参数
+    ----
+    collect : 为 True 时额外返回每个样本的**置信度**与**是否正确**，
+        供计算 ECE（期望校准误差）使用。默认 False，避免无谓的内存占用。
+
+    返回
+    ----
+    {"loss", "acc", "n"}；当 collect=True 时额外包含
+    {"confidences": np.ndarray, "correct": np.ndarray}
     """
     model.eval()
     running_loss = 0.0
     correct = 0
     total = 0
+    confidences: list[np.ndarray] = []
+    correctness: list[np.ndarray] = []
 
     for images, targets in loader:
         images = images.to(device, non_blocking=True)
@@ -282,14 +316,26 @@ def evaluate(
 
         batch_n = targets.size(0)
         running_loss += float(loss.detach()) * batch_n
-        correct += int((logits.argmax(dim=1) == targets).sum().item())
+        predicted = logits.argmax(dim=1)
+        correct += int((predicted == targets).sum().item())
         total += batch_n
 
-    return {
+        if collect:
+            # 置信度 = 最大 softmax 概率。logits 可能是 bf16，先转 fp32 再归一化，
+            # 否则 bf16 的 softmax 会带来额外误差，影响 ECE 的分箱。
+            probs = torch.softmax(logits.detach().float(), dim=1)
+            confidences.append(probs.max(dim=1).values.cpu().numpy())
+            correctness.append((predicted == targets).cpu().numpy())
+
+    result: dict = {
         "loss": running_loss / max(total, 1),
         "acc": 100.0 * correct / max(total, 1),
         "n": float(total),
     }
+    if collect:
+        result["confidences"] = np.concatenate(confidences) if confidences else np.array([])
+        result["correct"] = np.concatenate(correctness) if correctness else np.array([])
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -481,6 +527,22 @@ def main(argv: list[str] | None = None) -> int:
     optimizer = build_optimizer(model, cfg["train"])
     scheduler = build_scheduler(optimizer, cfg["train"])
 
+    # ---- MixUp 配置（C3 才有；C1/C2/C4 为 None）----
+    mixup_cfg = cfg["augmentation"].get("mixup")
+    mixup_alpha: float | None = None
+    if mixup_cfg is not None:
+        mixup_alpha = float(mixup_cfg["alpha"])
+        if mixup_alpha <= 0:
+            raise ValueError(f"mixup.alpha 必须为正，收到 {mixup_alpha}")
+        if str(mixup_cfg.get("_status", "")).startswith("PENDING"):
+            logger.warning(
+                "配置中的 mixup.alpha 仍标记为 PENDING（未核实）。"
+                "本次运行会照常进行，但该值不得用于最终报告。"
+            )
+        logger.info("MixUp: alpha=%.3f（批次级混合，不增加前向次数）", mixup_alpha)
+    else:
+        logger.info("MixUp: 关闭")
+
     amp_dtype = None
     if bool(cfg["train"].get("amp", False)) and device.type == "cuda":
         amp_dtype = {
@@ -505,6 +567,7 @@ def main(argv: list[str] | None = None) -> int:
         train_stats = train_one_epoch(
             model, loaders["train"], criterion, optimizer, device, amp_dtype,
             grad_clip=None if grad_clip is None else float(grad_clip),
+            mixup_alpha=mixup_alpha,
         )
         val_stats = evaluate(model, loaders["val"], criterion, device, amp_dtype)
 
@@ -570,11 +633,22 @@ def main(argv: list[str] | None = None) -> int:
     logger.info("已加载最佳检查点（epoch %d, val_acc %.2f%%）",
                 checkpoint["epoch"], checkpoint["val_acc"])
 
-    test_stats = evaluate(model, loaders["test"], criterion, device, amp_dtype)
+    test_stats = evaluate(model, loaders["test"], criterion, device, amp_dtype, collect=True)
+
+    # ---- 校准（ECE）：用测试集的置信度与正确性计算 ----
+    n_bins = int(cfg.get("eval", {}).get("ece_bins", 15))
+    test_ece = expected_calibration_error(
+        test_stats["confidences"], test_stats["correct"], n_bins=n_bins
+    )
+    test_mce = maximum_calibration_error(
+        test_stats["confidences"], test_stats["correct"], n_bins=n_bins
+    )
     logger.info("=" * 70)
     logger.info("测试集（干净 CIFAR-10，只在最后评估一次）")
     logger.info("  loss     : %.4f", test_stats["loss"])
     logger.info("  accuracy : %.2f%%  (n=%d)", test_stats["acc"], int(test_stats["n"]))
+    logger.info("  ECE      : %.4f  (%.2f%%，%d 个分箱)", test_ece, 100 * test_ece, n_bins)
+    logger.info("  MCE      : %.4f", test_mce)
     logger.info("  训练总耗时: %.1f 秒 (%.2f 分钟)", total_seconds, total_seconds / 60)
     logger.info("=" * 70)
 
@@ -587,11 +661,15 @@ def main(argv: list[str] | None = None) -> int:
         "device": str(device),
         "n_params": n_params,
         "epochs": epochs,
+        "mixup_alpha": mixup_alpha,
         "best_val_acc": best_val_acc,
         "best_epoch": checkpoint["epoch"],
         "test_loss": test_stats["loss"],
         "test_acc": test_stats["acc"],
         "test_n": int(test_stats["n"]),
+        "test_ece": test_ece,
+        "test_mce": test_mce,
+        "ece_bins": n_bins,
         "total_seconds": round(total_seconds, 2),
         "seconds_per_epoch": round(total_seconds / max(epochs, 1), 2),
         "history": history,

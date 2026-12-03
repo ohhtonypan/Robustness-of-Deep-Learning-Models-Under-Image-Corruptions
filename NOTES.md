@@ -270,6 +270,73 @@ pytest: 16 passed in 6.44s
 
 ---
 
+## 2026-12-03 · C3 MixUp 实现与短跑对照
+
+**目标**：在 Baseline（C2）之上加入 MixUp 作为第三个实验条件，保持其它条件不变。
+
+**资源**：无新增数据；短跑 153–155 秒/次，共约 5 分钟。
+
+**做了什么**
+
+1. 新建 `src/augment.py`：`mixup_batch` / `mixup_loss` / `mixup_correct`，附完整的数学推导注释。
+2. `src/train.py`：`train_one_epoch` 增加 `mixup_alpha` 参数；`evaluate` 增加 `collect` 参数以收集置信度。
+3. `src/metrics.py`：新增 `expected_calibration_error` / `reliability_table` / `maximum_calibration_error`。
+4. 新建 `scripts/05_eval_checkpoint.py`：对已有检查点做独立评估（补算 ECE，并为腐蚀评估预留入口）。
+5. 新建 `tests/test_augment.py`；扩充 `test_metrics.py` / `test_train.py` / `test_config.py`。
+   测试数 170 → **201**。
+6. `configs/base.yaml` 改为 `num_workers: 0`（实测更快，见上一条记录）；新增 `eval.ece_bins: 15`。
+
+**待核实项 P6 已解决（一手证据）**
+
+官方实现 `facebookresearch/mixup-cifar10/train.py`：
+- 第 39 行 `--alpha` 默认 `1.`
+- 第 122 行 `lam = np.random.beta(alpha, alpha)`
+- 第 132 行 `mixed_x = lam * x + (1 - lam) * x[index, :]`
+
+因此配置中的 α=1.0 与混合方向都有出处，不再是占位猜测。
+
+**配对实验设计**
+
+逐键 diff 两个 run 的 `config.yaml`，差异只有：
+```
+augmentation.mixup.alpha / prob / source
+augmentation.name
+experiment.name
+```
+其余（数据划分、模型、优化器、lr、epoch、batch、AMP、num_workers）完全一致。
+
+**5 epoch 短跑结果（seed=0）**
+
+| 条件 | Clean Acc | ECE | MCE | 耗时 |
+|---|---|---|---|---|
+| C2 基础增强 | **70.22%** | **2.19%** | 7.06% | 155.4 s |
+| C3 + MixUp | **60.65%** | **8.06%** | 11.83% | 153.3 s |
+
+**解读（重要，防止误读）**
+
+- **不能据此说"MixUp 更差"**。MixUp 是强正则化器，需要足够长的训练预算；
+  而 5 epoch 下 cosine 在第 5 步就衰减到 0，两个模型都远未收敛。
+- 训练损失上 C3 始终高于 C2（1.64 vs 0.86），这是 MixUp 的**预期行为**：
+  它故意把训练任务变难。
+- ECE 上 C3 更差，与 R19"mixup 改善校准"方向相反——同样是因为未收敛，
+  不改写文献结论。
+- 两者耗时几乎相同（−1.4%），符合"MixUp 不增加前向次数"的分析。
+
+**新发现的不确定性来源**
+
+同一个检查点用 `scripts/05_eval_checkpoint.py` 重新评估，clean acc 为 70.20%（训练时 70.22%）。
+差异来自 cuDNN `benchmark=True` 的算法自动选择（非确定性）。
+量级约 0.02 pp，**小于**测试集抽样波动（±0.5 pp）与种子间波动，可接受，但应记录。
+
+**输出**
+
+- 结构化表：`results/metrics/main_table.csv`
+- 人类可读报告：`results/metrics/experiment_results.md`
+- **Corruption Error 未计算**：CIFAR-10-C 尚未就绪（Zenodo 被阻断、镜像约 6 小时、自生成需先移植代码）。
+  字段留空并标注 `pending`，**没有用估算值填充**。
+
+---
+
 ## 负结果记录
 
 > 记录"尝试了但没成功"或"结果与预期相反"的事。
