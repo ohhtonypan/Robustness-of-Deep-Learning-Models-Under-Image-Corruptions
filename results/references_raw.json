@@ -1,0 +1,1034 @@
+[
+  {
+    "key": "szegedy2014",
+    "topic": 1,
+    "expected": {
+      "title": "Intriguing properties of neural networks",
+      "arxiv": "1312.6199",
+      "venue": "ICLR",
+      "year": 2014
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "Intriguing properties of neural networks",
+      "arxiv_id": "1312.6199v4",
+      "authors": [
+        "Christian Szegedy",
+        "Wojciech Zaremba",
+        "Ilya Sutskever",
+        "Joan Bruna",
+        "Dumitru Erhan",
+        "Ian Goodfellow",
+        "Rob Fergus"
+      ],
+      "published": "2013-12-21T03:36:08Z",
+      "updated": "2014-02-19T16:33:14Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": null,
+      "abstract": "Deep neural networks are highly expressive models that have recently achieved state of the art performance on speech and visual recognition tasks. While their expressiveness is the reason they succeed, it also causes them to learn uninterpretable solutions that could have counter-intuitive properties. In this paper we report two such properties. First, we find that there is no distinction between individual high level units and random linear combinations of high level units, according to various methods of unit analysis. It suggests that it is the space, rather than the individual units, that contains of the semantic information in the high layers of neural networks. Second, we find that deep neural networks learn input-output mappings that are fairly discontinuous to a significant extend. We can cause the network to misclassify an image by applying a certain imperceptible perturbation, which is found by maximizing the network's prediction error. In addition, the specific nature of these perturbations is not a random artifact of learning: the same perturbation can cause a different network, that was trained on a different subset of the dataset, to misclassify the same input.",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "Intriguing properties of neural networks",
+      "publication_year": 2013,
+      "doi": "https://doi.org/10.48550/arxiv.1312.6199",
+      "type": "preprint",
+      "venue": "arXiv",
+      "openalex_id": "https://openalex.org/W1673923490",
+      "cited_by_count": 18132,
+      "status": "ok"
+    },
+    "flags": [
+      "year_mismatch(expected 2014)"
+    ]
+  },
+  {
+    "key": "goodfellow2015",
+    "topic": 1,
+    "expected": {
+      "title": "Explaining and Harnessing Adversarial Examples",
+      "arxiv": "1412.6572",
+      "venue": "ICLR",
+      "year": 2015
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "Explaining and Harnessing Adversarial Examples",
+      "arxiv_id": "1412.6572v3",
+      "authors": [
+        "Ian J. Goodfellow",
+        "Jonathon Shlens",
+        "Christian Szegedy"
+      ],
+      "published": "2014-12-20T01:17:12Z",
+      "updated": "2015-03-20T20:19:16Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": null,
+      "abstract": "Several machine learning models, including neural networks, consistently misclassify adversarial examples---inputs formed by applying small but intentionally worst-case perturbations to examples from the dataset, such that the perturbed input results in the model outputting an incorrect answer with high confidence. Early attempts at explaining this phenomenon focused on nonlinearity and overfitting. We argue instead that the primary cause of neural networks' vulnerability to adversarial perturbation is their linear nature. This explanation is supported by new quantitative results while giving the first explanation of the most intriguing fact about them: their generalization across architectures and training sets. Moreover, this view yields a simple and fast method of generating adversarial examples. Using this approach to provide examples for adversarial training, we reduce the test set error of a maxout network on the MNIST dataset.",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "Explaining and Harnessing Adversarial Examples",
+      "publication_year": 2014,
+      "doi": "https://doi.org/10.48550/arxiv.1412.6572",
+      "type": "preprint",
+      "venue": "arXiv",
+      "openalex_id": "https://openalex.org/W1945616565",
+      "cited_by_count": 25790,
+      "status": "ok"
+    },
+    "flags": [
+      "year_mismatch(expected 2015)"
+    ]
+  },
+  {
+    "key": "madry2018",
+    "topic": 1,
+    "expected": {
+      "title": "Towards Deep Learning Models Resistant to Adversarial Attacks",
+      "arxiv": "1706.06083",
+      "venue": "ICLR",
+      "year": 2018
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "Towards Deep Learning Models Resistant to Adversarial Attacks",
+      "arxiv_id": "1706.06083v4",
+      "authors": [
+        "Aleksander Madry",
+        "Aleksandar Makelov",
+        "Ludwig Schmidt",
+        "Dimitris Tsipras",
+        "Adrian Vladu"
+      ],
+      "published": "2017-06-19T17:53:11Z",
+      "updated": "2019-09-04T18:53:10Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": "ICLR'18",
+      "abstract": "Recent work has demonstrated that deep neural networks are vulnerable to adversarial examples---inputs that are almost indistinguishable from natural data and yet classified incorrectly by the network. In fact, some of the latest findings suggest that the existence of adversarial attacks may be an inherent weakness of deep learning models. To address this problem, we study the adversarial robustness of neural networks through the lens of robust optimization. This approach provides us with a broad and unifying view on much of the prior work on this topic. Its principled nature also enables us to identify methods for both training and attacking neural networks that are reliable and, in a certain sense, universal. In particular, they specify a concrete security guarantee that would protect against any adversary. These methods let us train networks with significantly improved resistance to a wide range of adversarial attacks. They also suggest the notion of security against a first-order adversary as a natural and broad security guarantee. We believe that robustness against such well-defined classes of adversaries is an important stepping stone towards fully resistant deep learning models. Code and pre-trained models are available at https://github.com/MadryLab/mnist_challenge and https://github.com/MadryLab/cifar10_challenge.",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "Towards Deep Learning Models Resistant to Adversarial Attacks",
+      "publication_year": 2017,
+      "doi": "https://doi.org/10.48550/arxiv.1706.06083",
+      "type": "preprint",
+      "venue": "arXiv",
+      "openalex_id": "https://openalex.org/W2640329709",
+      "cited_by_count": 14458,
+      "status": "ok"
+    },
+    "flags": [
+      "year_mismatch(expected 2018)"
+    ]
+  },
+  {
+    "key": "hendrycks2019",
+    "topic": 1,
+    "expected": {
+      "title": "Benchmarking Neural Network Robustness to Common Corruptions and Perturbations",
+      "arxiv": "1903.12261",
+      "venue": "ICLR",
+      "year": 2019
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "Benchmarking Neural Network Robustness to Common Corruptions and Perturbations",
+      "arxiv_id": "1903.12261v1",
+      "authors": [
+        "Dan Hendrycks",
+        "Thomas Dietterich"
+      ],
+      "published": "2019-03-28T20:56:37Z",
+      "updated": "2019-03-28T20:56:37Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": "ICLR 2019 camera-ready; datasets available at https://github.com/hendrycks/robustness ; this article supersedes arXiv:1807.01697",
+      "abstract": "In this paper we establish rigorous benchmarks for image classifier robustness. Our first benchmark, ImageNet-C, standardizes and expands the corruption robustness topic, while showing which classifiers are preferable in safety-critical applications. Then we propose a new dataset called ImageNet-P which enables researchers to benchmark a classifier's robustness to common perturbations. Unlike recent robustness research, this benchmark evaluates performance on common corruptions and perturbations not worst-case adversarial perturbations. We find that there are negligible changes in relative corruption robustness from AlexNet classifiers to ResNet classifiers. Afterward we discover ways to enhance corruption and perturbation robustness. We even find that a bypassed adversarial defense provides substantial common perturbation robustness. Together our benchmarks may aid future work toward networks that robustly generalize.",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "Benchmarking Neural Network Robustness to Common Corruptions and Perturbations",
+      "publication_year": 2019,
+      "doi": "https://doi.org/10.48550/arxiv.1903.12261",
+      "type": "preprint",
+      "venue": "arXiv",
+      "openalex_id": "https://openalex.org/W2905631704",
+      "cited_by_count": 5583,
+      "status": "ok"
+    },
+    "flags": []
+  },
+  {
+    "key": "geirhos2019",
+    "topic": 1,
+    "expected": {
+      "title": "ImageNet-trained CNNs are biased towards texture; increasing shape bias improves accuracy and robustness",
+      "arxiv": "1811.12231",
+      "venue": "ICLR",
+      "year": 2019
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "ImageNet-trained CNNs are biased towards texture; increasing shape bias improves accuracy and robustness",
+      "arxiv_id": "1811.12231v3",
+      "authors": [
+        "Robert Geirhos",
+        "Patricia Rubisch",
+        "Claudio Michaelis",
+        "Matthias Bethge",
+        "Felix A. Wichmann",
+        "Wieland Brendel"
+      ],
+      "published": "2018-11-29T15:04:05Z",
+      "updated": "2022-11-09T23:15:15Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": "Accepted at ICLR 2019 (oral)",
+      "abstract": "Convolutional Neural Networks (CNNs) are commonly thought to recognise objects by learning increasingly complex representations of object shapes. Some recent studies suggest a more important role of image textures. We here put these conflicting hypotheses to a quantitative test by evaluating CNNs and human observers on images with a texture-shape cue conflict. We show that ImageNet-trained CNNs are strongly biased towards recognising textures rather than shapes, which is in stark contrast to human behavioural evidence and reveals fundamentally different classification strategies. We then demonstrate that the same standard architecture (ResNet-50) that learns a texture-based representation on ImageNet is able to learn a shape-based representation instead when trained on \"Stylized-ImageNet\", a stylized version of ImageNet. This provides a much better fit for human behavioural performance in our well-controlled psychophysical lab setting (nine experiments totalling 48,560 psychophysical trials across 97 observers) and comes with a number of unexpected emergent benefits such as improved object detection performance and previously unseen robustness towards a wide range of image distortions, highlighting advantages of a shape-based representation.",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "ImageNet-trained CNNs are biased towards texture; increasing shape bias improves accuracy and robustness",
+      "publication_year": 2018,
+      "doi": "https://doi.org/10.48550/arxiv.1811.12231",
+      "type": "preprint",
+      "venue": "arXiv",
+      "openalex_id": "https://openalex.org/W2902617128",
+      "cited_by_count": 3384,
+      "status": "ok"
+    },
+    "flags": [
+      "year_mismatch(expected 2019)"
+    ]
+  },
+  {
+    "key": "djolonga2021",
+    "topic": 1,
+    "expected": {
+      "title": "On Robustness and Transferability of Convolutional Neural Networks",
+      "arxiv": "2007.08558",
+      "venue": "CVPR",
+      "year": 2021
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "On Robustness and Transferability of Convolutional Neural Networks",
+      "arxiv_id": "2007.08558v2",
+      "authors": [
+        "Josip Djolonga",
+        "Jessica Yung",
+        "Michael Tschannen",
+        "Rob Romijnders",
+        "Lucas Beyer",
+        "Alexander Kolesnikov",
+        "Joan Puigcerver",
+        "Matthias Minderer",
+        "Alexander D'Amour",
+        "Dan Moldovan",
+        "Sylvain Gelly",
+        "Neil Houlsby",
+        "Xiaohua Zhai",
+        "Mario Lucic"
+      ],
+      "published": "2020-07-16T18:39:04Z",
+      "updated": "2021-03-23T16:31:47Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": "Accepted at CVPR 2021",
+      "abstract": "Modern deep convolutional networks (CNNs) are often criticized for not generalizing under distributional shifts. However, several recent breakthroughs in transfer learning suggest that these networks can cope with severe distribution shifts and successfully adapt to new tasks from a few training examples. In this work we study the interplay between out-of-distribution and transfer performance of modern image classification CNNs for the first time and investigate the impact of the pre-training data size, the model scale, and the data preprocessing pipeline. We find that increasing both the training set and model sizes significantly improve the distributional shift robustness. Furthermore, we show that, perhaps surprisingly, simple changes in the preprocessing such as modifying the image resolution can significantly mitigate robustness issues in some cases. Finally, we outline the shortcomings of existing robustness evaluation datasets and introduce a synthetic dataset SI-Score we use for a systematic analysis across factors of variation common in visual data such as object size and position.",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "On Robustness and Transferability of Convolutional Neural Networks",
+      "publication_year": 2021,
+      "doi": "https://doi.org/10.1109/cvpr46437.2021.01619",
+      "type": "conference-paper",
+      "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+      "openalex_id": "https://openalex.org/W3042608254",
+      "cited_by_count": 186,
+      "status": "ok"
+    },
+    "flags": []
+  },
+  {
+    "key": "croce2021",
+    "topic": 1,
+    "expected": {
+      "title": "RobustBench: a standardized adversarial robustness benchmark",
+      "arxiv": "2010.09670",
+      "venue": "NeurIPS Datasets and Benchmarks",
+      "year": 2021
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "RobustBench: a standardized adversarial robustness benchmark",
+      "arxiv_id": "2010.09670v3",
+      "authors": [
+        "Francesco Croce",
+        "Maksym Andriushchenko",
+        "Vikash Sehwag",
+        "Edoardo Debenedetti",
+        "Nicolas Flammarion",
+        "Mung Chiang",
+        "Prateek Mittal",
+        "Matthias Hein"
+      ],
+      "published": "2020-10-19T17:06:18Z",
+      "updated": "2021-10-31T20:03:39Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": "The camera-ready version accepted at the NeurIPS'21 Datasets and Benchmarks Track: 120+ evaluations, 80+ models, 7 leaderboards (Linf, L2, common corruptions; CIFAR-10, CIFAR-100, ImageNet), significantly expanded analysis part (calibration, fairness, privacy leakage, smoothness, transferability)",
+      "abstract": "As a research community, we are still lacking a systematic understanding of the progress on adversarial robustness which often makes it hard to identify the most promising ideas in training robust models. A key challenge in benchmarking robustness is that its evaluation is often error-prone leading to robustness overestimation. Our goal is to establish a standardized benchmark of adversarial robustness, which as accurately as possible reflects the robustness of the considered models within a reasonable computational budget. To this end, we start by considering the image classification task and introduce restrictions (possibly loosened in the future) on the allowed models. We evaluate adversarial robustness with AutoAttack, an ensemble of white- and black-box attacks, which was recently shown in a large-scale study to improve almost all robustness evaluations compared to the original publications. To prevent overadaptation of new defenses to AutoAttack, we welcome external evaluations based on adaptive attacks, especially where AutoAttack flags a potential overestimation of robustness. Our leaderboard, hosted at https://robustbench.github.io/, contains evaluations of 120+ models and aims at reflecting the current state of the art in image classification on a set of well-defined tasks in $\\ell_\\infty$- and $\\ell_2$-threat models and on common corruptions, with possible extensions in the future. Additionally, we open-source the library https://github.com/RobustBench/robustbench that provides unified access to 80+ robust models to facilitate their downstream applications. Finally, based on the collected models, we analyze the impact of robustness on the performance on distribution shifts, calibration, out-of-distribution detection, fairness, privacy leakage, smoothness, and transferability.",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "RobustBench: a standardized adversarial robustness benchmark",
+      "publication_year": 2020,
+      "doi": "https://doi.org/10.48550/arxiv.2010.09670",
+      "type": "preprint",
+      "venue": "arXiv",
+      "openalex_id": "https://openalex.org/W3093235747",
+      "cited_by_count": 1033,
+      "status": "ok"
+    },
+    "flags": [
+      "year_mismatch(expected 2021)"
+    ]
+  },
+  {
+    "key": "taori2020",
+    "topic": 1,
+    "expected": {
+      "title": "Measuring Robustness to Natural Distribution Shifts in Image Classification",
+      "arxiv": "2007.00644",
+      "venue": "NeurIPS",
+      "year": 2020
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "Measuring Robustness to Natural Distribution Shifts in Image Classification",
+      "arxiv_id": "2007.00644v2",
+      "authors": [
+        "Rohan Taori",
+        "Achal Dave",
+        "Vaishaal Shankar",
+        "Nicholas Carlini",
+        "Benjamin Recht",
+        "Ludwig Schmidt"
+      ],
+      "published": "2020-07-01T17:53:26Z",
+      "updated": "2020-09-14T09:55:13Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": null,
+      "abstract": "We study how robust current ImageNet models are to distribution shifts arising from natural variations in datasets. Most research on robustness focuses on synthetic image perturbations (noise, simulated weather artifacts, adversarial examples, etc.), which leaves open how robustness on synthetic distribution shift relates to distribution shift arising in real data. Informed by an evaluation of 204 ImageNet models in 213 different test conditions, we find that there is often little to no transfer of robustness from current synthetic to natural distribution shift. Moreover, most current techniques provide no robustness to the natural distribution shifts in our testbed. The main exception is training on larger and more diverse datasets, which in multiple cases increases robustness, but is still far from closing the performance gaps. Our results indicate that distribution shifts arising in real data are currently an open research problem. We provide our testbed and data as a resource for future work at https://modestyachts.github.io/imagenet-testbed/ .",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "Measuring Robustness to Natural Distribution Shifts in Image Classification",
+      "publication_year": 2020,
+      "doi": "https://doi.org/10.48550/arxiv.2007.00644",
+      "type": "conference-paper",
+      "venue": "neural information processing systems",
+      "openalex_id": "https://openalex.org/W3104911444",
+      "cited_by_count": 832,
+      "status": "ok"
+    },
+    "flags": []
+  },
+  {
+    "key": "hendrycks2021manyfaces",
+    "topic": 2,
+    "expected": {
+      "title": "The Many Faces of Robustness: A Critical Analysis of Out-of-Distribution Generalization",
+      "arxiv": "2006.16241",
+      "venue": "ICCV",
+      "year": 2021
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "The Many Faces of Robustness: A Critical Analysis of Out-of-Distribution Generalization",
+      "arxiv_id": "2006.16241v3",
+      "authors": [
+        "Dan Hendrycks",
+        "Steven Basart",
+        "Norman Mu",
+        "Saurav Kadavath",
+        "Frank Wang",
+        "Evan Dorundo",
+        "Rahul Desai",
+        "Tyler Zhu",
+        "Samyak Parajuli",
+        "Mike Guo",
+        "Dawn Song",
+        "Jacob Steinhardt",
+        "Justin Gilmer"
+      ],
+      "published": "2020-06-29T17:59:10Z",
+      "updated": "2021-07-24T04:28:58Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": "ICCV 2021; Datasets, code, and models available at https://github.com/hendrycks/imagenet-r",
+      "abstract": "We introduce four new real-world distribution shift datasets consisting of changes in image style, image blurriness, geographic location, camera operation, and more. With our new datasets, we take stock of previously proposed methods for improving out-of-distribution robustness and put them to the test. We find that using larger models and artificial data augmentations can improve robustness on real-world distribution shifts, contrary to claims in prior work. We find improvements in artificial robustness benchmarks can transfer to real-world distribution shifts, contrary to claims in prior work. Motivated by our observation that data augmentations can help with real-world distribution shifts, we also introduce a new data augmentation method which advances the state-of-the-art and outperforms models pretrained with 1000 times more labeled data. Overall we find that some methods consistently help with distribution shifts in texture and local image statistics, but these methods do not help with some other distribution shifts like geographic changes. Our results show that future research must study multiple distribution shifts simultaneously, as we demonstrate that no evaluated method consistently improves robustness.",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "The Many Faces of Robustness: A Critical Analysis of Out-of-Distribution Generalization",
+      "publication_year": 2021,
+      "doi": "https://doi.org/10.1109/iccv48922.2021.00823",
+      "type": "conference-paper",
+      "venue": "IEEE/CVF International Conference on Computer Vision (ICCV)",
+      "openalex_id": "https://openalex.org/W3037492894",
+      "cited_by_count": 3035,
+      "status": "ok"
+    },
+    "flags": []
+  },
+  {
+    "key": "koh2021wilds",
+    "topic": 2,
+    "expected": {
+      "title": "WILDS: A Benchmark of in-the-Wild Distribution Shifts",
+      "arxiv": "2012.07421",
+      "venue": "ICML",
+      "year": 2021
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "WILDS: A Benchmark of in-the-Wild Distribution Shifts",
+      "arxiv_id": "2012.07421v3",
+      "authors": [
+        "Pang Wei Koh",
+        "Shiori Sagawa",
+        "Henrik Marklund",
+        "Sang Michael Xie",
+        "Marvin Zhang",
+        "Akshay Balsubramani",
+        "Weihua Hu",
+        "Michihiro Yasunaga",
+        "Richard Lanas Phillips",
+        "Irena Gao",
+        "Tony Lee",
+        "Etienne David",
+        "Ian Stavness",
+        "Wei Guo",
+        "Berton A. Earnshaw",
+        "Imran S. Haque",
+        "Sara Beery",
+        "Jure Leskovec",
+        "Anshul Kundaje",
+        "Emma Pierson",
+        "Sergey Levine",
+        "Chelsea Finn",
+        "Percy Liang"
+      ],
+      "published": "2020-12-14T11:14:56Z",
+      "updated": "2021-07-16T17:58:22Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": null,
+      "abstract": "Distribution shifts -- where the training distribution differs from the test distribution -- can substantially degrade the accuracy of machine learning (ML) systems deployed in the wild. Despite their ubiquity in the real-world deployments, these distribution shifts are under-represented in the datasets widely used in the ML community today. To address this gap, we present WILDS, a curated benchmark of 10 datasets reflecting a diverse range of distribution shifts that naturally arise in real-world applications, such as shifts across hospitals for tumor identification; across camera traps for wildlife monitoring; and across time and location in satellite imaging and poverty mapping. On each dataset, we show that standard training yields substantially lower out-of-distribution than in-distribution performance. This gap remains even with models trained by existing methods for tackling distribution shifts, underscoring the need for new methods for training models that are more robust to the types of distribution shifts that arise in practice. To facilitate method development, we provide an open-source package that automates dataset loading, contains default model architectures and hyperparameters, and standardizes evaluations. Code and leaderboards are available at https://wilds.stanford.edu.",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "WILDS: A Benchmark of in-the-Wild Distribution Shifts",
+      "publication_year": 2021,
+      "doi": "https://doi.org/10.48550/arxiv.2012.07421",
+      "type": "conference-paper",
+      "venue": "International Conference on Machine Learning",
+      "openalex_id": "https://openalex.org/W3112486745",
+      "cited_by_count": 1878,
+      "status": "ok"
+    },
+    "flags": []
+  },
+  {
+    "key": "recht2019",
+    "topic": 2,
+    "expected": {
+      "title": "Do ImageNet Classifiers Generalize to ImageNet?",
+      "arxiv": "1902.10811",
+      "venue": "ICML",
+      "year": 2019
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "Do ImageNet Classifiers Generalize to ImageNet?",
+      "arxiv_id": "1902.10811v2",
+      "authors": [
+        "Benjamin Recht",
+        "Rebecca Roelofs",
+        "Ludwig Schmidt",
+        "Vaishaal Shankar"
+      ],
+      "published": "2019-02-13T20:35:44Z",
+      "updated": "2019-06-12T17:42:33Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": null,
+      "abstract": "We build new test sets for the CIFAR-10 and ImageNet datasets. Both benchmarks have been the focus of intense research for almost a decade, raising the danger of overfitting to excessively re-used test sets. By closely following the original dataset creation processes, we test to what extent current classification models generalize to new data. We evaluate a broad range of models and find accuracy drops of 3% - 15% on CIFAR-10 and 11% - 14% on ImageNet. However, accuracy gains on the original test sets translate to larger gains on the new test sets. Our results suggest that the accuracy drops are not caused by adaptivity, but by the models' inability to generalize to slightly \"harder\" images than those found in the original test sets.",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "Do ImageNet Classifiers Generalize to ImageNet?",
+      "publication_year": 2019,
+      "doi": "https://doi.org/10.48550/arxiv.1902.10811",
+      "type": "conference-paper",
+      "venue": "International Conference on Machine Learning",
+      "openalex_id": "https://openalex.org/W2953937638",
+      "cited_by_count": 2902,
+      "status": "ok"
+    },
+    "flags": []
+  },
+  {
+    "key": "rusak2020",
+    "topic": 3,
+    "expected": {
+      "title": "A Simple Way to Make Neural Networks Robust Against Diverse Image Corruptions",
+      "arxiv": "2001.06057",
+      "venue": "ECCV",
+      "year": 2020
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "A simple way to make neural networks robust against diverse image corruptions",
+      "arxiv_id": "2001.06057v5",
+      "authors": [
+        "Evgenia Rusak",
+        "Lukas Schott",
+        "Roland S. Zimmermann",
+        "Julian Bitterwolf",
+        "Oliver Bringmann",
+        "Matthias Bethge",
+        "Wieland Brendel"
+      ],
+      "published": "2020-01-16T20:10:25Z",
+      "updated": "2020-07-22T12:25:10Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": "Oral presentation at the European Conference for Computer Vision (ECCV 2020)",
+      "abstract": "The human visual system is remarkably robust against a wide range of naturally occurring variations and corruptions like rain or snow. In contrast, the performance of modern image recognition models strongly degrades when evaluated on previously unseen corruptions. Here, we demonstrate that a simple but properly tuned training with additive Gaussian and Speckle noise generalizes surprisingly well to unseen corruptions, easily reaching the previous state of the art on the corruption benchmark ImageNet-C (with ResNet50) and on MNIST-C. We build on top of these strong baseline results and show that an adversarial training of the recognition model against uncorrelated worst-case noise distributions leads to an additional increase in performance. This regularization can be combined with previously proposed defense methods for further improvement.",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "A Simple Way to Make Neural Networks Robust Against Diverse Image Corruptions",
+      "publication_year": 2020,
+      "doi": "https://doi.org/10.1007/978-3-030-58580-8_4",
+      "type": "conference-paper",
+      "venue": "Lecture notes in computer science",
+      "openalex_id": "https://openalex.org/W3044036242",
+      "cited_by_count": 306,
+      "status": "ok"
+    },
+    "flags": []
+  },
+  {
+    "key": "cubuk2019autoaugment",
+    "topic": 3,
+    "expected": {
+      "title": "AutoAugment: Learning Augmentation Strategies From Data",
+      "arxiv": "1805.09501",
+      "venue": "CVPR",
+      "year": 2019
+    },
+    "arxiv": {
+      "status": "not_found"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "AutoAugment: Learning Augmentation Strategies From Data",
+      "publication_year": 2019,
+      "doi": "https://doi.org/10.1109/cvpr.2019.00020",
+      "type": "conference-paper",
+      "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+      "openalex_id": "https://openalex.org/W2949736877",
+      "cited_by_count": 5373,
+      "status": "ok"
+    },
+    "flags": [
+      "needs_manual_verification"
+    ]
+  },
+  {
+    "key": "cubuk2020randaugment",
+    "topic": 3,
+    "expected": {
+      "title": "RandAugment: Practical Automated Data Augmentation with a Reduced Search Space",
+      "arxiv": "1909.13719",
+      "venue": "CVPR Workshops / NeurIPS",
+      "year": 2020
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "RandAugment: Practical automated data augmentation with a reduced search space",
+      "arxiv_id": "1909.13719v2",
+      "authors": [
+        "Ekin D. Cubuk",
+        "Barret Zoph",
+        "Jonathon Shlens",
+        "Quoc V. Le"
+      ],
+      "published": "2019-09-30T14:05:14Z",
+      "updated": "2019-11-14T04:51:03Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": "Added ablation experiments",
+      "abstract": "Recent work has shown that data augmentation has the potential to significantly improve the generalization of deep learning models. Recently, automated augmentation strategies have led to state-of-the-art results in image classification and object detection. While these strategies were optimized for improving validation accuracy, they also led to state-of-the-art results in semi-supervised learning and improved robustness to common corruptions of images. An obstacle to a large-scale adoption of these methods is a separate search phase which increases the training complexity and may substantially increase the computational cost. Additionally, due to the separate search phase, these approaches are unable to adjust the regularization strength based on model or dataset size. Automated augmentation policies are often found by training small models on small datasets and subsequently applied to train larger models. In this work, we remove both of these obstacles. RandAugment has a significantly reduced search space which allows it to be trained on the target task with no need for a separate proxy task. Furthermore, due to the parameterization, the regularization strength may be tailored to different model and dataset sizes. RandAugment can be used uniformly across different tasks and datasets and works out of the box, matching or surpassing all previous automated augmentation approaches on CIFAR-10/100, SVHN, and ImageNet. On the ImageNet dataset we achieve 85.0% accuracy, a 0.6% increase over the previous state-of-the-art and 1.0% increase over baseline augmentation. On object detection, RandAugment leads to 1.0-1.3% improvement over baseline augmentation, and is within 0.3% mAP of AutoAugment on COCO. Finally, due to its interpretable hyperparameter, RandAugment may be used to investigate the role of data augmentation with varying model and dataset size. Code is available online.",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "Randaugment: Practical automated data augmentation with a reduced search space",
+      "publication_year": 2020,
+      "doi": "https://doi.org/10.1109/cvprw50498.2020.00359",
+      "type": "conference-paper",
+      "venue": "IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW)",
+      "openalex_id": "https://openalex.org/W2993466051",
+      "cited_by_count": 5429,
+      "status": "ok"
+    },
+    "flags": []
+  },
+  {
+    "key": "yin2019fourier",
+    "topic": 3,
+    "expected": {
+      "title": "A Fourier Perspective on Model Robustness in Computer Vision",
+      "arxiv": "1906.08988",
+      "venue": "NeurIPS",
+      "year": 2019
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "A Fourier Perspective on Model Robustness in Computer Vision",
+      "arxiv_id": "1906.08988v3",
+      "authors": [
+        "Dong Yin",
+        "Raphael Gontijo Lopes",
+        "Jonathon Shlens",
+        "Ekin D. Cubuk",
+        "Justin Gilmer"
+      ],
+      "published": "2019-06-21T07:31:26Z",
+      "updated": "2020-09-17T01:30:25Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": "NeurIPS 2019",
+      "abstract": "Achieving robustness to distributional shift is a longstanding and challenging goal of computer vision. Data augmentation is a commonly used approach for improving robustness, however robustness gains are typically not uniform across corruption types. Indeed increasing performance in the presence of random noise is often met with reduced performance on other corruptions such as contrast change. Understanding when and why these sorts of trade-offs occur is a crucial step towards mitigating them. Towards this end, we investigate recently observed trade-offs caused by Gaussian data augmentation and adversarial training. We find that both methods improve robustness to corruptions that are concentrated in the high frequency domain while reducing robustness to corruptions that are concentrated in the low frequency domain. This suggests that one way to mitigate these trade-offs via data augmentation is to use a more diverse set of augmentations. Towards this end we observe that AutoAugment, a recently proposed data augmentation policy optimized for clean accuracy, achieves state-of-the-art robustness on the CIFAR-10-C benchmark.",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "A Fourier Perspective on Model Robustness in Computer Vision",
+      "publication_year": 2019,
+      "doi": "https://doi.org/10.48550/arxiv.1906.08988",
+      "type": "conference-paper",
+      "venue": "neural information processing systems",
+      "openalex_id": "https://openalex.org/W2951884431",
+      "cited_by_count": 647,
+      "status": "ok"
+    },
+    "flags": []
+  },
+  {
+    "key": "zhang2018mixup",
+    "topic": 4,
+    "expected": {
+      "title": "mixup: Beyond Empirical Risk Minimization",
+      "arxiv": "1710.09412",
+      "venue": "ICLR",
+      "year": 2018
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "mixup: Beyond Empirical Risk Minimization",
+      "arxiv_id": "1710.09412v2",
+      "authors": [
+        "Hongyi Zhang",
+        "Moustapha Cisse",
+        "Yann N. Dauphin",
+        "David Lopez-Paz"
+      ],
+      "published": "2017-10-25T18:30:49Z",
+      "updated": "2018-04-27T21:39:25Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": "ICLR camera ready version. Changes vs V1: fix repo URL; add ablation studies; add mixup + dropout etc",
+      "abstract": "Large deep neural networks are powerful, but exhibit undesirable behaviors such as memorization and sensitivity to adversarial examples. In this work, we propose mixup, a simple learning principle to alleviate these issues. In essence, mixup trains a neural network on convex combinations of pairs of examples and their labels. By doing so, mixup regularizes the neural network to favor simple linear behavior in-between training examples. Our experiments on the ImageNet-2012, CIFAR-10, CIFAR-100, Google commands and UCI datasets show that mixup improves the generalization of state-of-the-art neural network architectures. We also find that mixup reduces the memorization of corrupt labels, increases the robustness to adversarial examples, and stabilizes the training of generative adversarial networks.",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "mixup: Beyond Empirical Risk Minimization",
+      "publication_year": 2017,
+      "doi": "https://doi.org/10.48550/arxiv.1710.09412",
+      "type": "preprint",
+      "venue": "arXiv",
+      "openalex_id": "https://openalex.org/W2765407302",
+      "cited_by_count": 11483,
+      "status": "ok"
+    },
+    "flags": [
+      "year_mismatch(expected 2018)"
+    ]
+  },
+  {
+    "key": "verma2019manifold",
+    "topic": 4,
+    "expected": {
+      "title": "Manifold Mixup: Better Representations by Interpolating Hidden States",
+      "arxiv": "1806.05236",
+      "venue": "ICML",
+      "year": 2019
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "Manifold Mixup: Better Representations by Interpolating Hidden States",
+      "arxiv_id": "1806.05236v7",
+      "authors": [
+        "Vikas Verma",
+        "Alex Lamb",
+        "Christopher Beckham",
+        "Amir Najafi",
+        "Ioannis Mitliagkas",
+        "Aaron Courville",
+        "David Lopez-Paz",
+        "Yoshua Bengio"
+      ],
+      "published": "2018-06-13T19:32:59Z",
+      "updated": "2019-05-11T16:50:55Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": "To appear in ICML 2019",
+      "abstract": "Deep neural networks excel at learning the training data, but often provide incorrect and confident predictions when evaluated on slightly different test examples. This includes distribution shifts, outliers, and adversarial examples. To address these issues, we propose Manifold Mixup, a simple regularizer that encourages neural networks to predict less confidently on interpolations of hidden representations. Manifold Mixup leverages semantic interpolations as additional training signal, obtaining neural networks with smoother decision boundaries at multiple levels of representation. As a result, neural networks trained with Manifold Mixup learn class-representations with fewer directions of variance. We prove theory on why this flattening happens under ideal conditions, validate it on practical situations, and connect it to previous works on information theory and generalization. In spite of incurring no significant computation and being implemented in a few lines of code, Manifold Mixup improves strong baselines in supervised learning, robustness to single-step adversarial attacks, and test log-likelihood.",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "Manifold Mixup: Better Representations by Interpolating Hidden States",
+      "publication_year": 2018,
+      "doi": "https://doi.org/10.48550/arxiv.1806.05236",
+      "type": "preprint",
+      "venue": "Aaltodoc (Aalto University)",
+      "openalex_id": "https://openalex.org/W2921861056",
+      "cited_by_count": 1550,
+      "status": "ok"
+    },
+    "flags": [
+      "year_mismatch(expected 2019)"
+    ]
+  },
+  {
+    "key": "yun2019cutmix",
+    "topic": 4,
+    "expected": {
+      "title": "CutMix: Regularization Strategy to Train Strong Classifiers with Localizable Features",
+      "arxiv": "1905.04899",
+      "venue": "ICCV",
+      "year": 2019
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "CutMix: Regularization Strategy to Train Strong Classifiers with Localizable Features",
+      "arxiv_id": "1905.04899v2",
+      "authors": [
+        "Sangdoo Yun",
+        "Dongyoon Han",
+        "Seong Joon Oh",
+        "Sanghyuk Chun",
+        "Junsuk Choe",
+        "Youngjoon Yoo"
+      ],
+      "published": "2019-05-13T08:10:22Z",
+      "updated": "2019-08-07T07:15:29Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": "Accepted at ICCV 2019 (oral talk). 14 pages, 5 figures",
+      "abstract": "Regional dropout strategies have been proposed to enhance the performance of convolutional neural network classifiers. They have proved to be effective for guiding the model to attend on less discriminative parts of objects (e.g. leg as opposed to head of a person), thereby letting the network generalize better and have better object localization capabilities. On the other hand, current methods for regional dropout remove informative pixels on training images by overlaying a patch of either black pixels or random noise. Such removal is not desirable because it leads to information loss and inefficiency during training. We therefore propose the CutMix augmentation strategy: patches are cut and pasted among training images where the ground truth labels are also mixed proportionally to the area of the patches. By making efficient use of training pixels and retaining the regularization effect of regional dropout, CutMix consistently outperforms the state-of-the-art augmentation strategies on CIFAR and ImageNet classification tasks, as well as on the ImageNet weakly-supervised localization task. Moreover, unlike previous augmentation methods, our CutMix-trained ImageNet classifier, when used as a pretrained model, results in consistent performance gains in Pascal detection and MS-COCO image captioning benchmarks. We also show that CutMix improves the model robustness against input corruptions and its out-of-distribution detection performances. Source code and pretrained models are available at https://github.com/clovaai/CutMix-PyTorch .",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "CutMix: Regularization Strategy to Train Strong Classifiers With Localizable Features",
+      "publication_year": 2019,
+      "doi": "https://doi.org/10.1109/iccv.2019.00612",
+      "type": "conference-paper",
+      "venue": "IEEE/CVF International Conference on Computer Vision (ICCV)",
+      "openalex_id": "https://openalex.org/W2992308087",
+      "cited_by_count": 8014,
+      "status": "ok"
+    },
+    "flags": []
+  },
+  {
+    "key": "thulasidasan2019",
+    "topic": 4,
+    "expected": {
+      "title": "On Mixup Training: Improved Calibration and Predictive Uncertainty for Deep Neural Networks",
+      "arxiv": "1905.11001",
+      "venue": "NeurIPS",
+      "year": 2019
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "On Mixup Training: Improved Calibration and Predictive Uncertainty for Deep Neural Networks",
+      "arxiv_id": "1905.11001v5",
+      "authors": [
+        "Sunil Thulasidasan",
+        "Gopinath Chennupati",
+        "Jeff Bilmes",
+        "Tanmoy Bhattacharya",
+        "Sarah Michalak"
+      ],
+      "published": "2019-05-27T07:00:33Z",
+      "updated": "2020-01-07T01:26:21Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": "NeurIPS 2019",
+      "abstract": "Mixup~\\cite{zhang2017mixup} is a recently proposed method for training deep neural networks where additional samples are generated during training by convexly combining random pairs of images and their associated labels. While simple to implement, it has been shown to be a surprisingly effective method of data augmentation for image classification: DNNs trained with mixup show noticeable gains in classification performance on a number of image classification benchmarks. In this work, we discuss a hitherto untouched aspect of mixup training -- the calibration and predictive uncertainty of models trained with mixup. We find that DNNs trained with mixup are significantly better calibrated -- i.e., the predicted softmax scores are much better indicators of the actual likelihood of a correct prediction -- than DNNs trained in the regular fashion. We conduct experiments on a number of image classification architectures and datasets -- including large-scale datasets like ImageNet -- and find this to be the case. Additionally, we find that merely mixing features does not result in the same calibration benefit and that the label smoothing in mixup training plays a significant role in improving calibration. Finally, we also observe that mixup-trained DNNs are less prone to over-confident predictions on out-of-distribution and random-noise data. We conclude that the typical overconfidence seen in neural networks, even on in-distribution data is likely a consequence of training with hard labels, suggesting that mixup be employed for classification tasks where predictive uncertainty is a significant concern.",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "On Mixup Training: Improved Calibration and Predictive Uncertainty for Deep Neural Networks",
+      "publication_year": 2019,
+      "doi": "https://doi.org/10.2172/1525811",
+      "type": "report",
+      "venue": "OSTI OAI (U.S. Department of Energy Office of Scientific and Technical Information)",
+      "openalex_id": "https://openalex.org/W2945125794",
+      "cited_by_count": 529,
+      "status": "ok"
+    },
+    "flags": []
+  },
+  {
+    "key": "hendrycks2020augmix",
+    "topic": 5,
+    "expected": {
+      "title": "AugMix: A Simple Data Processing Method to Improve Robustness and Uncertainty",
+      "arxiv": "1912.02781",
+      "venue": "ICLR",
+      "year": 2020
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "AugMix: A Simple Data Processing Method to Improve Robustness and Uncertainty",
+      "arxiv_id": "1912.02781v2",
+      "authors": [
+        "Dan Hendrycks",
+        "Norman Mu",
+        "Ekin D. Cubuk",
+        "Barret Zoph",
+        "Justin Gilmer",
+        "Balaji Lakshminarayanan"
+      ],
+      "published": "2019-12-05T18:18:10Z",
+      "updated": "2020-02-17T06:16:13Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": "Code available at https://github.com/google-research/augmix",
+      "abstract": "Modern deep neural networks can achieve high accuracy when the training distribution and test distribution are identically distributed, but this assumption is frequently violated in practice. When the train and test distributions are mismatched, accuracy can plummet. Currently there are few techniques that improve robustness to unforeseen data shifts encountered during deployment. In this work, we propose a technique to improve the robustness and uncertainty estimates of image classifiers. We propose AugMix, a data processing technique that is simple to implement, adds limited computational overhead, and helps models withstand unforeseen corruptions. AugMix significantly improves robustness and uncertainty measures on challenging image classification benchmarks, closing the gap between previous methods and the best possible performance in some cases by more than half.",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "AugMix: A Simple Data Processing Method to Improve Robustness and Uncertainty",
+      "publication_year": 2019,
+      "doi": "https://doi.org/10.48550/arxiv.1912.02781",
+      "type": "preprint",
+      "venue": "arXiv",
+      "openalex_id": "https://openalex.org/W2994088087",
+      "cited_by_count": 1334,
+      "status": "ok"
+    },
+    "flags": [
+      "year_mismatch(expected 2020)"
+    ]
+  },
+  {
+    "key": "guo2017",
+    "topic": 6,
+    "expected": {
+      "title": "On Calibration of Modern Neural Networks",
+      "arxiv": "1706.04599",
+      "venue": "ICML",
+      "year": 2017
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "On Calibration of Modern Neural Networks",
+      "arxiv_id": "1706.04599v2",
+      "authors": [
+        "Chuan Guo",
+        "Geoff Pleiss",
+        "Yu Sun",
+        "Kilian Q. Weinberger"
+      ],
+      "published": "2017-06-14T17:33:50Z",
+      "updated": "2017-08-03T13:29:46Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": "ICML 2017",
+      "abstract": "Confidence calibration -- the problem of predicting probability estimates representative of the true correctness likelihood -- is important for classification models in many applications. We discover that modern neural networks, unlike those from a decade ago, are poorly calibrated. Through extensive experiments, we observe that depth, width, weight decay, and Batch Normalization are important factors influencing calibration. We evaluate the performance of various post-processing calibration methods on state-of-the-art architectures with image and document classification datasets. Our analysis and experiments not only offer insights into neural network learning, but also provide a simple and straightforward recipe for practical settings: on most datasets, temperature scaling -- a single-parameter variant of Platt Scaling -- is surprisingly effective at calibrating predictions.",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "On Calibration of Modern Neural Networks",
+      "publication_year": 2017,
+      "doi": "https://doi.org/10.48550/arxiv.1706.04599",
+      "type": "conference-paper",
+      "venue": "International Conference on Machine Learning",
+      "openalex_id": "https://openalex.org/W2626967530",
+      "cited_by_count": 14866,
+      "status": "ok"
+    },
+    "flags": []
+  },
+  {
+    "key": "ovadia2019",
+    "topic": 6,
+    "expected": {
+      "title": "Can You Trust Your Model's Uncertainty? Evaluating Predictive Uncertainty Under Dataset Shift",
+      "arxiv": "1906.02530",
+      "venue": "NeurIPS",
+      "year": 2019
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "Can You Trust Your Model's Uncertainty? Evaluating Predictive Uncertainty Under Dataset Shift",
+      "arxiv_id": "1906.02530v2",
+      "authors": [
+        "Yaniv Ovadia",
+        "Emily Fertig",
+        "Jie Ren",
+        "Zachary Nado",
+        "D Sculley",
+        "Sebastian Nowozin",
+        "Joshua V. Dillon",
+        "Balaji Lakshminarayanan",
+        "Jasper Snoek"
+      ],
+      "published": "2019-06-06T11:42:53Z",
+      "updated": "2019-12-17T21:30:28Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": "Advances in Neural Information Processing Systems, 2019",
+      "abstract": "Modern machine learning methods including deep learning have achieved great success in predictive accuracy for supervised learning tasks, but may still fall short in giving useful estimates of their predictive {\\em uncertainty}. Quantifying uncertainty is especially critical in real-world settings, which often involve input distributions that are shifted from the training distribution due to a variety of factors including sample bias and non-stationarity. In such settings, well calibrated uncertainty estimates convey information about when a model's output should (or should not) be trusted. Many probabilistic deep learning methods, including Bayesian-and non-Bayesian methods, have been proposed in the literature for quantifying predictive uncertainty, but to our knowledge there has not previously been a rigorous large-scale empirical comparison of these methods under dataset shift. We present a large-scale benchmark of existing state-of-the-art methods on classification problems and investigate the effect of dataset shift on accuracy and calibration. We find that traditional post-hoc calibration does indeed fall short, as do several other previous methods. However, some methods that marginalize over models give surprisingly strong results across a broad spectrum of tasks.",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "Can You Trust Your Model's Uncertainty? Evaluating Predictive Uncertainty Under Dataset Shift",
+      "publication_year": 2019,
+      "doi": "https://doi.org/10.48550/arxiv.1906.02530",
+      "type": "conference-paper",
+      "venue": "neural information processing systems",
+      "openalex_id": "https://openalex.org/W2948194985",
+      "cited_by_count": 3179,
+      "status": "ok"
+    },
+    "flags": []
+  },
+  {
+    "key": "minderer2021",
+    "topic": 6,
+    "expected": {
+      "title": "Revisiting the Calibration of Modern Neural Networks",
+      "arxiv": "2106.07998",
+      "venue": "NeurIPS",
+      "year": 2021
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "Revisiting the Calibration of Modern Neural Networks",
+      "arxiv_id": "2106.07998v2",
+      "authors": [
+        "Matthias Minderer",
+        "Josip Djolonga",
+        "Rob Romijnders",
+        "Frances Hubis",
+        "Xiaohua Zhai",
+        "Neil Houlsby",
+        "Dustin Tran",
+        "Mario Lucic"
+      ],
+      "published": "2021-06-15T09:24:43Z",
+      "updated": "2021-10-26T12:08:13Z",
+      "doi": null,
+      "journal_ref": null,
+      "comment": "35th Conference on Neural Information Processing Systems (NeurIPS 2021)",
+      "abstract": "Accurate estimation of predictive uncertainty (model calibration) is essential for the safe application of neural networks. Many instances of miscalibration in modern neural networks have been reported, suggesting a trend that newer, more accurate models produce poorly calibrated predictions. Here, we revisit this question for recent state-of-the-art image classification models. We systematically relate model calibration and accuracy, and find that the most recent models, notably those not using convolutions, are among the best calibrated. Trends observed in prior model generations, such as decay of calibration with distribution shift or model size, are less pronounced in recent architectures. We also show that model size and amount of pretraining do not fully explain these differences, suggesting that architecture is a major determinant of calibration properties.",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "Revisiting the Calibration of Modern Neural Networks",
+      "publication_year": 2021,
+      "doi": "https://doi.org/10.48550/arxiv.2106.07998",
+      "type": "conference-paper",
+      "venue": "neural information processing systems",
+      "openalex_id": "https://openalex.org/W3170360335",
+      "cited_by_count": 721,
+      "status": "ok"
+    },
+    "flags": []
+  },
+  {
+    "key": "hendrycks2017baseline",
+    "topic": 6,
+    "expected": {
+      "title": "A Baseline for Detecting Misclassified and Out-of-Distribution Examples in Neural Networks",
+      "arxiv": "1610.02136",
+      "venue": "ICLR",
+      "year": 2017
+    },
+    "arxiv": {
+      "similarity": 1.0,
+      "title": "A Baseline for Detecting Misclassified and Out-of-Distribution Examples in Neural Networks",
+      "arxiv_id": "1610.02136v3",
+      "authors": [
+        "Dan Hendrycks",
+        "Kevin Gimpel"
+      ],
+      "published": "2016-10-07T04:06:01Z",
+      "updated": "2018-10-03T07:32:57Z",
+      "doi": null,
+      "journal_ref": "International Conference on Learning Representations 2017",
+      "comment": "Published as a conference paper at ICLR 2017. 1 Figure in 1 Appendix. Minor changes from the previous version",
+      "abstract": "We consider the two related problems of detecting if an example is misclassified or out-of-distribution. We present a simple baseline that utilizes probabilities from softmax distributions. Correctly classified examples tend to have greater maximum softmax probabilities than erroneously classified and out-of-distribution examples, allowing for their detection. We assess performance by defining several tasks in computer vision, natural language processing, and automatic speech recognition, showing the effectiveness of this baseline across all. We then show the baseline can sometimes be surpassed, demonstrating the room for future research on these underexplored detection tasks.",
+      "status": "ok"
+    },
+    "openalex": {
+      "similarity": 1.0,
+      "title": "A Baseline for Detecting Misclassified and Out-of-Distribution Examples in Neural Networks",
+      "publication_year": 2016,
+      "doi": "https://doi.org/10.48550/arxiv.1610.02136",
+      "type": "preprint",
+      "venue": "arXiv",
+      "openalex_id": "https://openalex.org/W2531327146",
+      "cited_by_count": 5324,
+      "status": "ok"
+    },
+    "flags": [
+      "year_mismatch(expected 2017)"
+    ]
+  }
+]

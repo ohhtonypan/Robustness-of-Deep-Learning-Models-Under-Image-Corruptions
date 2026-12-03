@@ -73,27 +73,98 @@ pytest: 16 passed in 6.44s
 - B1/B2/B3/B6 全部解决，T1 验收通过。
 - **AMP 是必需品**：fp32 只有 fp16 的约 1/4 吞吐。
 
-**新增待办（需要用户批准才能做）**
-- [ ] `_env_probe.py`（T0 的临时诊断脚本，位于仓库根目录）建议移到 `scripts/diagnostics/` 或删除。属"移动/删除"操作，等待批准。
-- [ ] git 全局 `user.name` 未设置；`user.email` 已设置（**具体地址不记录在此文件，避免公开后泄露个人信息**）。
-      首次提交前需你确认用什么名字：`git config user.name "你的名字"`。我不会替你编造身份。
-- [ ] 是否配置 GitHub 远程仓库 / 何时推送 —— 按规则 10，必须你明确批准，且不在 T1 范围。
+**待办（状态）**
+- [x] ~~`_env_probe.py`~~ —— 已按用户指令删除（2026-12-03），功能由 `scripts/01_probe_env.py` 覆盖。
+- [x] ~~git `user.name` 未设置~~ —— 已设为 `tony`，完成首个提交 `ea18af3`。
+- [x] ~~`core.autocrlf` 行为不确定~~ —— 已用 `.gitattributes` 显式固定换行策略。
+- [ ] **GitHub 远程仓库**：用户已同意配置，但**尚未提供仓库地址**，且 `gh` CLI 未安装。等待 URL 或授权安装 `gh`。
+
+---
+
+## 2026-12-03 · T2 学术文献调研（6 个主题 / 24 篇）
+
+**目标**：围绕 Deep Learning Robustness、CIFAR-10-C Benchmark、Data Augmentation for Robustness、MixUp、AugMix、Neural Network Calibration 六个主题做文献调研，产出三份文档。
+
+**资源**：纯网络检索与写作，**无 GPU**，约 1.5 小时。用户明确要求"暂时不要写模型训练代码"。
+
+**做了什么**
+
+1. 写 `scripts/02_verify_refs.py`：对 24 篇候选论文同时查 **arXiv API**（标题/全作者/预印本日期/摘要/DOI/journal-ref）与 **OpenAlex**（venue/年份/出版社 DOI），用标题相似度（阈值 0.82）做一致性校验，原始结果存 `results/references_raw.json`。
+2. 用 **GitHub API** 逐个核验候选官方仓库的存在性、star 数、许可证。
+3. 用 **Crossref** 补齐 R13（AutoAugment）的元数据 —— 该论文在 arXiv 上没有同名版本。
+4. 产出 `docs/literature_review.md`、`docs/reference_list.md`、`docs/research_gaps.md`。
+
+**核验结果**
+
+| 项目 | 结果 |
+|---|---|
+| arXiv 精确匹配（标题相似度 1.0） | **23/24** |
+| 需 Crossref 补齐 | 1（R13） |
+| 一手 venue 证据（arXiv `comment`/`journal_ref` 或出版社 DOI） | 21/24 |
+| venue 仅二手证据（置信度中） | 3（R01 ICLR 2014、R02 ICLR 2015、R20 ICLR 2020） |
+| 官方仓库确认存在 | 7 |
+| 未检索到官方仓库 | 4（R12、R13、R14、R15）；其中 R15/R21 仅有第三方实现 |
+
+**过程中发现并修正的 3 处自身错误**（这正是核验的价值）
+
+| 论文 | 我原先写的 | 实际（arXiv 元数据） |
+|---|---|---|
+| R07 RobustBench | `…Chiang, Mittal, Flammarion`（重复 Flammarion、漏了 Hein） | `…Chiang, Prateek Mittal, Matthias Hein` |
+| R09 Many Faces | `…Samyak Paraj…` | `…Samyak Parajuli…` |
+| R12 Rusak | `…Grasse, Prasanna…` | `…Julian Bitterwolf, Oliver Bringmann…` |
+
+**最重要的科学发现（改变了项目定位）**
+
+> **R15（Yin et al., NeurIPS 2019）已经研究了"增强对鲁棒性的提升方向不均匀、且存在 trade-off"，并从傅里叶频段给出解释。**
+> 因此原 RQ2「鲁棒性是多维的」**新颖性不成立**。
+
+据此重定位（详见 `docs/research_gaps.md §3`）：
+
+| | 变化 |
+|---|---|
+| RQ1（腐蚀基准的测量噪声） | **保留并升为唯一主线**，强化为「实现随机 × 训练种子」双重方差分解（G1+G4） |
+| RQ2（鲁棒性维度） | **降级为支撑性分析**，表述收窄为「量化有效维度 + mCE 的信息损失 + 腐蚀指纹的跨种子稳定性」 |
+| RQ3（提新方法） | **取消**（R12/R20 已是强基线，6 GB 显存难超越） |
+| 新增 | mCE 的**排名稳定性**（跨实现的 Kendall's τ）—— 边际成本≈0 |
+
+**方法论反思**
+
+- 这一轮最有价值的产出**不是"确认我的想法成立"，而是"发现我的一个想法已被别人做过"**。
+  如果跳过文献调研直接训练 24 个模型，这个问题要到第 6 周才会暴露。
+- 我承认没有做系统性检索（无检索式、无穷举、无引文网络追踪），因此所有新颖性判断都加了 `[HYP]`，
+  并新增任务 **T2.5（补充系统性检索 S1–S5）** 作为进入 T3 前的软门槛。
+
+**取证条件的限制（记录以供日后复现）**
+
+| 来源 | 状态 |
+|---|---|
+| arXiv API | ✅ 稳定可用 |
+| OpenAlex | ⚠️ 无 API key 时按 IP 共享 $0.10/天免费额度，本会话中途耗尽后返回空结果 |
+| DBLP | ❌ 有反爬挑战（Anubis），API 与网页均被拦截 |
+| Semantic Scholar | ❌ 返回 429（限流） |
+| Crossref | ✅ 可用，适合按 DOI 反查元数据 |
+| OpenReview API | ✅ 可达，但站内检索未命中 AugMix 条目 |
 
 ---
 
 ## 负结果记录
 
-> 记录"尝试了但没成功"或"结果与预期相反"的事。截至 T1 尚无。
+> 记录"尝试了但没成功"或"结果与预期相反"的事。
 
-（暂无）
+- **2026-12-03（T2）**：尝试为一手核实 R01/R02/R20 的会议归属，**失败**。
+  DBLP 被反爬、OpenAlex 额度耗尽、Semantic Scholar 限流、OpenReview 站内检索未命中 AugMix。
+  已如实标为"置信度中"，**没有用记忆代替证据**。
+- **2026-12-03（T2）**：原计划产出的 `report/references_verified.md` 与 `report/research_question.md`
+  改为用户指定的 `docs/` 三份文档；`research_question.md` 尚未写（计划并入 T10 的报告骨架）。
 
 ---
 
 ## 待核实清单（`[PENDING]`，核实前禁止写入报告）
 
-| 编号 | 内容 | 计划核实于 |
-|---|---|---|
-| P1 | mCE 归一化分母（参考模型的误差向量）的具体数值与来源 | T2 |
-| P2 | ImageNet-C 的腐蚀数量；CIFAR 版比它多哪几种 | T2 |
-| P3 | 腐蚀四大族（噪声/模糊/天气/数字）的精确成员归属 —— 二手资料对 `brightness`、`spatter` 归类不一致 | T2 |
-| P4 | 本课题方向（基准测量噪声 / 鲁棒性低维结构）是否已有同类工作 | T2 |
+| 编号 | 内容 | 计划核实于 | 状态 |
+|---|---|---|---|
+| P1 | mCE 归一化分母（参考模型的误差向量）的具体数值与来源 | T3 | ⬜ 未解决（T2 未取得） |
+| P2 | ImageNet-C 的腐蚀数量；CIFAR 版比它多哪几种 | T2.5 | 🟡 部分（CIFAR 为 19 种已确认；ImageNet-C 数量仍未一手核实） |
+| P3 | 腐蚀四大族的精确成员归属 —— 二手资料对 `brightness`、`spatter` 归类不一致 | T2.5 | ⬜ 未解决 |
+| P4 | 本课题方向是否已有同类工作 | T2.5 | 🟡 部分（RQ2 已确认**被 R15 覆盖**；RQ1 在 24 篇中未见，但检索不系统） |
+| P5 | R01/R02/R20 的会议归属一手证据 | T2.5 | ⬜ 未解决（三条均为置信度中） |

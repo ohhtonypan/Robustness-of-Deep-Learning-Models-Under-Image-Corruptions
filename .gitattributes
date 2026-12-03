@@ -1,0 +1,38 @@
+# ============================================================
+# .gitattributes —— 让换行符与二进制判定不依赖个人的 git 配置
+#
+# 为什么需要：本机 core.autocrlf 处于开启状态，git 会警告
+#   "LF will be replaced by CRLF the next time Git touches it"。
+# 如果不显式声明，同一份仓库在不同机器上检出的换行符会不一致，
+# 而 .ps1 的换行与 BOM 又直接影响 PowerShell 能否解析。
+# 显式声明后，任何机器的行为都一致。
+# ============================================================
+
+# 默认：自动判定文本/二进制，仓库内统一存 LF
+* text=auto
+
+# ---- 源码与文档：LF ----
+*.py    text eol=lf
+*.md    text eol=lf
+*.txt   text eol=lf
+*.yaml  text eol=lf
+*.yml   text eol=lf
+*.json  text eol=lf
+*.ini   text eol=lf
+*.toml  text eol=lf
+*.cfg   text eol=lf
+*.ps1   text eol=crlf
+
+# ---- 二进制：禁止任何换行转换（否则文件会被损坏）----
+*.npy      binary
+*.npz      binary
+*.pth      binary
+*.pt       binary
+*.ckpt     binary
+*.parquet  binary
+*.png      binary
+*.jpg      binary
+*.pdf      binary
+
+# ---- GitHub 语言统计：把本仓库识别为 Python 项目 ----
+*.ps1 linguist-language=PowerShell
