@@ -1,0 +1,31 @@
+# .editorconfig
+# 作用：让不同编辑器在保存文件时使用一致的编码与换行，
+#      避免"在一个编辑器里能跑、在另一个编辑器里语法错误"这类问题。
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# ---------------------------------------------------------------
+# Windows PowerShell 5.1 在缺少 BOM 时会用系统 ANSI 代码页解析脚本，
+# 含中文注释的脚本会因此出现语法错误。所以 .ps1 必须带 BOM。
+# 换行保持 LF（PowerShell 5.1 与 7 都能正确解析 LF 脚本）。
+# ---------------------------------------------------------------
+[*.ps1]
+charset = utf-8-bom
+
+# ---------------------------------------------------------------
+# 其余文本文件必须是 UTF-8 无 BOM：
+# 带 BOM 会让 configparser / JSON / YAML 解析出多余字符。
+# ---------------------------------------------------------------
+[*.{py,md,txt,yaml,yml,json,ini,toml,cfg}]
+charset = utf-8
+
+[*.md]
+trim_trailing_whitespace = false

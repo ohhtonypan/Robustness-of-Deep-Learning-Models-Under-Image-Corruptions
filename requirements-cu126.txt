@@ -1,0 +1,23 @@
+# ============================================================
+# requirements-cu126.txt
+#   CUDA 12.6 构建的 PyTorch —— 本项目的 GPU 训练依赖
+#
+# 为什么单独一个文件：
+#   带 CUDA 的 torch wheel 不在 PyPI 默认索引上，必须指定 PyTorch 的
+#   wheel 索引（官方为 download.pytorch.org，本机网络不稳定，改用镜像）。
+#   把索引地址写进本文件，任何人执行同一条命令都能得到同一套 wheel。
+#
+# 安装（先装本文件，再装 requirements.txt）：
+#   .venv\Scripts\python.exe -m pip install -r requirements-cu126.txt
+#
+# 硬件依据（见 ENVIRONMENT_REPORT.md）：
+#   GPU = RTX 4050 Laptop，compute capability 8.9 (sm_89, Ada)
+#   driver = 592.27 (支持 CUDA 13.1 运行时，向下兼容 cu12x)
+#   Python = 3.12  ->  wheel 标签 cp312
+# ============================================================
+
+--index-url https://mirror.sjtu.edu.cn/pytorch-wheels/cu126
+--extra-index-url https://pypi.tuna.tsinghua.edu.cn/simple
+
+torch==2.11.0+cu126
+torchvision==0.26.0+cu126

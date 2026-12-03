@@ -1,0 +1,93 @@
+{
+  "environment": {
+    "timestamp": "2026-12-03T13:39:03",
+    "python": "3.12.9",
+    "executable": "F:\\deep learning\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "cpu_count_logical": 20,
+    "torch": "2.11.0+cu126",
+    "torch_cuda_build": "12.6",
+    "cudnn": 91002,
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "torch_num_threads": 14,
+    "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "gpu_capability": "8.9",
+    "gpu_sm_count": 20,
+    "gpu_total_gib": 6.0,
+    "gpu_free_gib": 4.95,
+    "bf16_supported": true,
+    "tf32_matmul_enabled": false
+  },
+  "matmul_benchmark": [
+    {
+      "dtype": "float32",
+      "size": 4096,
+      "ms_per_matmul": 36.623,
+      "tflops": 3.75
+    },
+    {
+      "dtype": "float16",
+      "size": 4096,
+      "ms_per_matmul": 8.572,
+      "tflops": 16.03
+    },
+    {
+      "dtype": "bfloat16",
+      "size": 4096,
+      "ms_per_matmul": 6.682,
+      "tflops": 20.57
+    }
+  ],
+  "seed_reproducibility": {
+    "seed": 1234,
+    "torch_reproducible": true,
+    "numpy_reproducible": true
+  },
+  "dependency_health": {
+    "numpy": {
+      "ok": true,
+      "version": "2.5.5"
+    },
+    "scipy": {
+      "ok": true,
+      "version": "1.18.1"
+    },
+    "pandas": {
+      "ok": true,
+      "version": "3.1.2"
+    },
+    "matplotlib": {
+      "ok": true,
+      "version": "3.11.2"
+    },
+    "skimage": {
+      "ok": true,
+      "version": "0.26.0"
+    },
+    "cv2": {
+      "ok": true,
+      "version": "5.1.0"
+    },
+    "yaml": {
+      "ok": true,
+      "version": "6.0.4"
+    },
+    "tqdm": {
+      "ok": true,
+      "version": "4.70.1"
+    },
+    "tabulate": {
+      "ok": true,
+      "version": "0.10.0"
+    },
+    "torch": {
+      "ok": true,
+      "version": "2.11.0+cu126"
+    },
+    "torchvision": {
+      "ok": true,
+      "version": "0.26.0+cu126"
+    }
+  }
+}

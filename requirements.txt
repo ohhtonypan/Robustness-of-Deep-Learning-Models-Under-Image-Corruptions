@@ -1,0 +1,34 @@
+# ============================================================
+# requirements.txt —— 直接依赖（精确版本）
+#
+# 版本号来源：2026-12-03 在本机 .venv 中实际安装成功后，
+#             由 `pip freeze` 的真实输出回填。不是估算、不是记忆。
+# 完整环境（含全部传递依赖）见 requirements.lock.txt
+#
+# torch / torchvision 不在这里，见 requirements-cu126.txt
+# （它们需要专用 wheel 索引，混在一起会装成 CPU 版 —— 这是 B1 的成因）
+#
+# 安装顺序：
+#   1) .venv\Scripts\python.exe -m pip install -r requirements-cu126.txt
+#   2) .venv\Scripts\python.exe -m pip install -r requirements.txt
+# ============================================================
+
+# ---- 绘图（B2：必须 >= 3.9 才支持 NumPy 2.x，此处实测 3.11.2 可用）----
+matplotlib==3.11.2
+
+# ---- 数值与数据处理 ----
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.2
+
+# ---- 图像腐蚀实现所需（T3 会 vendor 官方参考实现，用得到）----
+scikit-image==0.26.0
+opencv-python==5.1.0.95
+
+# ---- 训练与配置 ----
+tqdm==4.70.1
+PyYAML==6.0.4
+
+# ---- 测试与结果表 ----
+pytest==9.2.0
+tabulate==0.10.0

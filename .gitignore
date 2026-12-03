@@ -1,0 +1,64 @@
+# ============================================================
+# .gitignore —— 规则 11：密钥与隐私不得入库
+#                 规则 10：大文件/实验产物不入库（避免仓库膨胀）
+# ============================================================
+
+# ---------- Python 运行时 ----------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# ---------- 本地缓存（B6：C 盘空间不足，缓存在项目盘）----------
+.cache/
+
+# ---------- 数据与实验产物（体积大，不入库）----------
+data/
+runs/
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.tar.gz
+*.zip
+*.7z
+
+# ---------- 密钥与私密信息（规则 11）----------
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+secrets.*
+credentials.*
+*token*.txt
+wandb/
+.netrc
+
+# ---------- 编辑器 / 操作系统 ----------
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- 临时文件 ----------
+*.tmp
+*.bak
+~$*
