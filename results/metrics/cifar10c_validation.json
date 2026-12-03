@@ -1,0 +1,209 @@
+{
+  "mirror_dir": "data\\cifar10c_mirror",
+  "n_files": 19,
+  "total_bytes": 2156114754,
+  "checks": [
+    {
+      "name": "文件数 == 19",
+      "passed": true,
+      "detail": "实际 19"
+    },
+    {
+      "name": "文件名与官方 19 种腐蚀一一对应",
+      "passed": true,
+      "detail": "缺失=[] 多余=[]"
+    },
+    {
+      "name": "每个文件都在 MANIFEST 中登记",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "抽样 3 个文件的 SHA-256 与清单一致",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "所有文件行数 == 50,000（10,000 × 5 severity）",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "抽样图像形状均为 (32, 32, 3)",
+      "passed": true,
+      "detail": "每文件抽样 500 张"
+    },
+    {
+      "name": "dtype 均为 uint8",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "像素取值均在 [0, 255]",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "每个 severity 块的标签 == CIFAR-10 测试集标签（抽 3 个文件）",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "标签类别分布均衡（每类 1000）",
+      "passed": true,
+      "detail": "[1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]"
+    },
+    {
+      "name": "所有 severity=1 的 PSNR >= 8 dB",
+      "passed": true,
+      "detail": "最低 17.08 dB，最高 42.19 dB"
+    },
+    {
+      "name": "缩略图墙已生成",
+      "passed": true,
+      "detail": "F:\\deep learning\\results\\figures\\cifar10c_mirror_thumbnail_wall.png"
+    }
+  ],
+  "per_file_stats": {
+    "brightness": {
+      "rows": 50000,
+      "sample_n": 500,
+      "mean": 133.51,
+      "std": 65.214
+    },
+    "contrast": {
+      "rows": 50000,
+      "sample_n": 500,
+      "mean": 122.993,
+      "std": 54.016
+    },
+    "defocus_blur": {
+      "rows": 50000,
+      "sample_n": 500,
+      "mean": 122.99,
+      "std": 64.128
+    },
+    "elastic_transform": {
+      "rows": 50000,
+      "sample_n": 500,
+      "mean": 122.665,
+      "std": 63.474
+    },
+    "fog": {
+      "rows": 50000,
+      "sample_n": 500,
+      "mean": 122.761,
+      "std": 54.39
+    },
+    "frost": {
+      "rows": 50000,
+      "sample_n": 500,
+      "mean": 154.183,
+      "std": 62.609
+    },
+    "gaussian_blur": {
+      "rows": 50000,
+      "sample_n": 500,
+      "mean": 122.993,
+      "std": 64.141
+    },
+    "gaussian_noise": {
+      "rows": 50000,
+      "sample_n": 500,
+      "mean": 122.953,
+      "std": 65.308
+    },
+    "glass_blur": {
+      "rows": 50000,
+      "sample_n": 500,
+      "mean": 123.807,
+      "std": 65.008
+    },
+    "impulse_noise": {
+      "rows": 50000,
+      "sample_n": 500,
+      "mean": 123.534,
+      "std": 65.749
+    },
+    "jpeg_compression": {
+      "rows": 50000,
+      "sample_n": 500,
+      "mean": 123.473,
+      "std": 64.68
+    },
+    "motion_blur": {
+      "rows": 50000,
+      "sample_n": 500,
+      "mean": 123.451,
+      "std": 63.042
+    },
+    "pixelate": {
+      "rows": 50000,
+      "sample_n": 500,
+      "mean": 123.555,
+      "std": 64.538
+    },
+    "saturate": {
+      "rows": 50000,
+      "sample_n": 500,
+      "mean": 134.94,
+      "std": 62.804
+    },
+    "shot_noise": {
+      "rows": 50000,
+      "sample_n": 500,
+      "mean": 122.883,
+      "std": 65.047
+    },
+    "snow": {
+      "rows": 50000,
+      "sample_n": 500,
+      "mean": 134.153,
+      "std": 65.612
+    },
+    "spatter": {
+      "rows": 50000,
+      "sample_n": 500,
+      "mean": 124.503,
+      "std": 65.114
+    },
+    "speckle_noise": {
+      "rows": 50000,
+      "sample_n": 500,
+      "mean": 122.801,
+      "std": 64.954
+    },
+    "zoom_blur": {
+      "rows": 50000,
+      "sample_n": 500,
+      "mean": 123.027,
+      "std": 62.574
+    }
+  },
+  "severity1_psnr": {
+    "brightness": 27.77,
+    "contrast": 25.49,
+    "defocus_blur": 41.86,
+    "elastic_transform": 17.08,
+    "fog": 25.58,
+    "frost": 17.87,
+    "gaussian_blur": 42.19,
+    "gaussian_noise": 28.07,
+    "glass_blur": 21.14,
+    "impulse_noise": 25.01,
+    "jpeg_compression": 30.55,
+    "motion_blur": 26.77,
+    "pixelate": 32.43,
+    "saturate": 21.64,
+    "shot_noise": 30.29,
+    "snow": 25.56,
+    "spatter": 30.29,
+    "speckle_noise": 29.97,
+    "zoom_blur": 24.89
+  },
+  "pending": [
+    "D6: 与自生成版分布对比",
+    "D8: 生成器确定性"
+  ],
+  "verdict": "pass"
+}

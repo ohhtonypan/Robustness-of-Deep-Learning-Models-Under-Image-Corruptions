@@ -18,13 +18,12 @@ data/
 │
 ├── CHECKSUMS.txt              # 下载后自行计算的 SHA-256（T3 生成）
 │
-├── cifar10c_mirror/           # 官方 CIFAR-10-C 的第三方镜像，约 2.0 GB
-│   └── data/*.parquet         #   19 个文件，每个对应一种腐蚀
+├── cifar10c_mirror/           # 官方 CIFAR-10-C 的第三方镜像，实测 2.01 GB
+│   ├── data/*.parquet         #   19 个文件，每个 = 一种腐蚀 × 5 个 severity
+│   ├── MANIFEST.json          #   19 个文件的 SHA-256 与大小（下载脚本生成）
+│   └── VALIDATION.json        #   12 项校验的结果（校验脚本生成）
 │
-├── cifar10c_ours/             # 用官方 Apache-2.0 代码自行生成
-│   ├── seed0/                 #   每个"实现"约 2.9 GB
-│   ├── seed1/
-│   └── seed2/
+├── cifar10c_ours/             # 用官方 Apache-2.0 代码自行生成（尚未开始）
 │
 └── norm_stats.json            # 归一化均值/标准差（只由训练划分计算）
 ```
@@ -59,7 +58,41 @@ data/
 
 ---
 
-## 一条重要的一手发现
+## 校验结果（2026-12-03）
+
+`scripts/11_validate_cifar10c.py` 跑了 12 项检查，**全部通过**：
+
+| 编号 | 检查 | 结果 |
+|---|---|---|
+| D1 | 19 个文件，名称与官方腐蚀一一对应，均在 MANIFEST 中，抽样 SHA-256 一致 | ✅ |
+| D2 | 每个文件 50,000 行；抽样图像形状 (32,32,3)、dtype uint8 | ✅ |
+| D3 | 每个 severity 块的标签 == CIFAR-10 测试集标签；类别均衡（每类 1000） | ✅ |
+| D4 | 像素取值均在 [0, 255] | ✅ |
+| D5 | severity=1 的 PSNR 在 17.08–42.19 dB 之间（说明未被错位成高 severity） | ✅ |
+| D7 | 19×5 缩略图墙生成并**人工看图确认**（`results/figures/cifar10c_mirror_thumbnail_wall.png`） | ✅ |
+| D6 | 与自生成版的分布对比 | ⏸ pending（需先把官方代码移植到 Python 3） |
+| D8 | 生成器的确定性 | ⏸ pending（同上） |
+
+完整结果：[`results/metrics/cifar10c_validation.json`](../results/metrics/cifar10c_validation.json)
+
+### ⚠️ 两个只有真的打开数据才会发现的差异
+
+1. **每个 parquet 文件是 50,000 行，不是官方 `.npy` 的 950,000 行。**
+   镜像按"一种腐蚀一个文件、文件内 5 个 severity 堆叠"组织（10,000 × 5 = 50,000）。
+   19 × 50,000 = 950,000，总量与官方一致，但**行索引的换算方式不同**。
+   若照搬处理官方 `.npy` 的代码（假设 950k 行/文件），会直接读错。
+
+2. **图像是 PNG 编码的字节，不是裸数组。**
+   `image` 列的类型是 `struct<bytes: binary, path: string>`（HuggingFace 的 Image 特征）。
+   必须用 `PIL.Image.open(BytesIO(row["bytes"]))` 解码。单图 PNG 约 2.4 KB。
+
+> 这两点都不是"猜得出来"的，而是校验脚本第一次运行时**直接报错**暴露出来的
+> （先报 `num_rows=50000` 与预期不符，再报 `int() argument ... not 'dict'`）。
+> 这就是为什么要先校验再训练，而不是"看着差不多就开始跑"。
+
+---
+
+## 一条重要的一手发现：官方生成脚本没有种子
 
 官方生成脚本 `make_cifar_c.py` **全文没有任何 `np.random.seed(...)` 调用**，
 14 处随机抽样全部依赖未设种子的全局 NumPy RNG。因此：

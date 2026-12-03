@@ -28,6 +28,9 @@ scikit-learn==1.9.1
 scikit-image==0.26.0
 opencv-python==5.1.0.95
 
+# ---- 读取 CIFAR-10-C 镜像（parquet 格式）----
+pyarrow==26.0.1
+
 # ---- 训练与配置 ----
 tqdm==4.70.1
 PyYAML==6.0.4
