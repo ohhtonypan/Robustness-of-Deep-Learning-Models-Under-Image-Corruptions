@@ -271,6 +271,152 @@ def load_cifar10(
     return CIFAR10(root=str(root), train=train, download=download)
 
 
+# ---------------------------------------------------------------------------
+# 5. 子集 + 变换的组合，以及一次性的数据集装配
+# ---------------------------------------------------------------------------
+class TransformSubset(Dataset):
+    """"按索引取子集 + 施加该 split 专属的变换"。
+
+    为什么需要这个类
+    ---------------
+    torchvision 的 `CIFAR10` 对象把 `transform` 绑在数据集上，
+    而 `Subset` 只是按索引筛选——无法给同一个数据集的不同子集用不同变换。
+    我们需要：
+
+        训练子集（45,000）-> 随机裁剪 + 翻转
+        验证子集（ 5,000）-> 只做 ToTensor + Normalize
+        测试集  （10,000）-> 只做 ToTensor + Normalize
+
+    三层共用同一份底层数据（不重复占内存），但变换互不干扰。
+    这正是协议 §3.2 的 L4（增强不得作用到 val/test）。
+
+    参数
+    ----
+    dataset : 底层数据集，`dataset[i]` 应返回 (PIL.Image, label)。
+    indices : 该子集在底层数据集中的索引。
+    transform : 施加的变换（可为 None）。
+
+    >>> # 用法示意（不实际执行）
+    >>> # train_ds = TransformSubset(cifar, train_idx, train_tf)
+    """
+
+    def __init__(self, dataset: Dataset, indices: np.ndarray, transform=None) -> None:
+        self.dataset = dataset
+        self.indices = np.asarray(indices)
+        self.transform = transform
+
+    def __len__(self) -> int:
+        return int(self.indices.size)
+
+    def __getitem__(self, index: int):
+        image, label = self.dataset[int(self.indices[index])]
+        if self.transform is not None:
+            image = self.transform(image)
+        return image, label
+
+
+def load_or_compute_norm_stats(
+    root: str | Path,
+    val_size: int = 5_000,
+    cache_path: str | Path | None = None,
+    download: bool = False,
+) -> dict[str, list[float]]:
+    """获取归一化统计量：有缓存则读缓存，否则从 45,000 张训练图计算并写缓存。
+
+    为什么要单独一步（而不是塞进 prepare_datasets）
+    ----------------------------------------------
+    变换需要用到统计量，而变换又要传给 prepare_datasets —— 逻辑上统计量必须先于
+    数据集装配产生。单独成函数后，流程变成清晰的
+    "统计量 -> 变换 -> 数据集"，且只从磁盘读一次 CIFAR-10。
+
+    协议 §3.2 的 L3 要求统计量**只**由训练划分计算。
+    这里的分层切分与后续装配使用**同一个固定种子 0**，保证索引一致。
+    """
+    if cache_path is not None and Path(cache_path).is_file():
+        import json
+
+        return json.loads(Path(cache_path).read_text(encoding="utf-8"))
+
+    raw_train = load_cifar10(root, train=True, download=download)
+    targets = np.asarray(raw_train.targets)
+    train_idx, _ = stratified_split_indices(targets, val_size=val_size, seed=0)
+
+    stats = compute_channel_stats(raw_train.data[train_idx])
+    if cache_path is not None:
+        from src.utils import save_json
+
+        save_json(stats, cache_path)
+    return stats
+
+
+def prepare_datasets(
+    root: str | Path,
+    train_transform,
+    eval_transform,
+    stats: dict[str, list[float]],
+    val_size: int = 5_000,
+    download: bool = False,
+    limit_train: int | None = None,
+    limit_val: int | None = None,
+    limit_test: int | None = None,
+) -> dict:
+    """一次性装配 train / val / test 三个 split。
+
+    这是 `src/train.py` 唯一需要的入口：它保证"划分一次、处处一致"，
+    避免训练脚本与评测脚本各自切分导致不一致。
+
+    参数
+    ----
+    root : 数据根目录。
+    train_transform, eval_transform : 由 `build_transforms` 得到。
+    stats : 归一化统计量（由 `load_or_compute_norm_stats` 得到）。
+    val_size : 从训练集切出的验证集大小。
+    download : 是否允许下载。
+    limit_* : 调试用。限制各 split 的样本数，`None` 表示不限制。
+
+    关于划分种子
+    ------------
+    这里固定用种子 0，**不与实验种子共用**。原因：
+    若每个实验种子都用不同划分，那么"种子间的差异"里就同时混入了
+    "数据划分的差异"，无法单独归因于初始化/数据顺序。
+    协议 §3.1 要求四个条件共用同一套划分，因此划分种子必须与实验种子解耦。
+
+    返回
+    ----
+    {"train": Dataset, "val": Dataset, "test": Dataset,
+     "stats": {...}, "sizes": {"train": int, "val": int, "test": int}}
+    """
+    # 取不带 transform 的原始数据集（transform 由各个子集分别施加）
+    raw_train = load_cifar10(root, train=True, download=download)
+    raw_test = load_cifar10(root, train=False, download=download)
+
+    targets = np.asarray(raw_train.targets)
+    train_idx, val_idx = stratified_split_indices(targets, val_size=val_size, seed=0)
+
+    if limit_train is not None:
+        train_idx = train_idx[:limit_train]
+    if limit_val is not None:
+        val_idx = val_idx[:limit_val]
+
+    test_idx = np.arange(len(raw_test.targets))
+    if limit_test is not None:
+        test_idx = test_idx[:limit_test]
+
+    datasets = {
+        "train": TransformSubset(raw_train, train_idx, train_transform),
+        "val": TransformSubset(raw_train, val_idx, eval_transform),
+        "test": TransformSubset(raw_test, test_idx, eval_transform),
+    }
+    return {
+        "train": datasets["train"],
+        "val": datasets["val"],
+        "test": datasets["test"],
+        "stats": stats,
+        "sizes": {k: len(v) for k, v in datasets.items()},
+    }
+
+
+
 def load_cifar10c(
     corruption_dir: str | Path,
     corruption: str,

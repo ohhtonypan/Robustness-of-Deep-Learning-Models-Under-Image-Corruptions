@@ -222,6 +222,67 @@ class TestTransforms:
             build_transforms("c1_none", [0.5, 0.5], [0.5, 0.5, 0.5])
 
 
+class TestTransformSubset:
+    """`TransformSubset` 是"同一份底层数据 + 不同 split 各用不同变换"的实现。
+
+    它替代了 `torch.utils.data.Subset`，因为后者的变换绑定在数据集对象上，
+    无法让 train / val / test 共用数据但使用不同的变换。
+    """
+
+    class FakeDataset:
+        """最小可用的假数据集：返回 (tensor, label)，便于精确断言。"""
+
+        def __init__(self, n: int = 10) -> None:
+            self.images = [torch.full((3, 32, 32), float(i)) for i in range(n)]
+            self.labels = [i % 3 for i in range(n)]
+
+        def __len__(self) -> int:
+            return len(self.images)
+
+        def __getitem__(self, index: int):
+            return self.images[index], self.labels[index]
+
+    def test_length_matches_indices(self) -> None:
+        from src.data import TransformSubset
+
+        subset = TransformSubset(self.FakeDataset(), np.array([0, 2, 4]))
+        assert len(subset) == 3
+
+    def test_indexing_maps_to_underlying_indices(self) -> None:
+        from src.data import TransformSubset
+
+        subset = TransformSubset(self.FakeDataset(), np.array([5, 7]))
+        image, label = subset[0]
+        assert float(image[0, 0, 0]) == 5.0, "索引没有映射到底层数据集"
+        assert label == 5 % 3
+
+    def test_transform_is_applied(self) -> None:
+        from src.data import TransformSubset
+
+        subset = TransformSubset(self.FakeDataset(), np.array([1]), transform=lambda x: x * 2)
+        image, _ = subset[0]
+        assert float(image[0, 0, 0]) == 2.0
+
+    def test_no_transform_returns_raw(self) -> None:
+        from src.data import TransformSubset
+
+        subset = TransformSubset(self.FakeDataset(), np.array([3]), transform=None)
+        image, _ = subset[0]
+        assert float(image[0, 0, 0]) == 3.0
+
+    def test_two_subsets_share_data_but_differ_in_transform(self) -> None:
+        """这正是协议要求的"数据相同、变换隔离"。"""
+        from src.data import TransformSubset
+
+        dataset = self.FakeDataset()
+        indices = np.array([0, 1, 2])
+        train_like = TransformSubset(dataset, indices, transform=lambda x: x + 100)
+        eval_like = TransformSubset(dataset, indices, transform=lambda x: x + 0)
+
+        assert float(train_like[0][0][0, 0, 0]) == 100.0
+        assert float(eval_like[0][0][0, 0, 0]) == 0.0
+
+
 # ---------------------------------------------------------------------------
 # 未实现的接口必须显式失败
 # ---------------------------------------------------------------------------

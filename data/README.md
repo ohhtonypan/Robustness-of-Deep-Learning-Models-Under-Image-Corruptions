@@ -13,9 +13,10 @@
 data/
 ├── README.md                  # 本文件（唯一入库的文件）
 │
-├── cifar10/                   # 干净数据，约 170 MB
-│   ├── cifar-10-batches-py/   #   官方原始文件（torchvision 解压得到）
-│   └── CHECKSUMS.txt          #   下载后自行计算的 SHA-256（T3 生成）
+├── cifar-10-python.tar.gz     # 官方压缩包（约 170 MB，torchvision 下载）
+├── cifar-10-batches-py/       # 解压后的原始数据（torchvision 自动解压）
+│
+├── CHECKSUMS.txt              # 下载后自行计算的 SHA-256（T3 生成）
 │
 ├── cifar10c_mirror/           # 官方 CIFAR-10-C 的第三方镜像，约 2.0 GB
 │   └── data/*.parquet         #   19 个文件，每个对应一种腐蚀
@@ -27,6 +28,9 @@ data/
 │
 └── norm_stats.json            # 归一化均值/标准差（只由训练划分计算）
 ```
+
+> 注意：CIFAR-10 直接落在 `data/` 根下（`data/cifar-10-batches-py/`），
+> 这是 torchvision `CIFAR10(root="data")` 的行为，配置中的 `data.root: data` 即指此目录。
 
 ---
 
