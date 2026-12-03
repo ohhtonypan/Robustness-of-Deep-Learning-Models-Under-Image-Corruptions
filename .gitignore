@@ -27,7 +27,10 @@ htmlcov/
 .cache/
 
 # ---------- 数据与实验产物（体积大，不入库）----------
-data/
+# 用 data/* 而非 data/，是为了既能忽略内容、又能保留 data/README.md。
+# （若写成 data/，git 不会进入该目录，后面的 ! 例外规则也不会生效。）
+data/*
+!data/README.md
 runs/
 *.pth
 *.pt

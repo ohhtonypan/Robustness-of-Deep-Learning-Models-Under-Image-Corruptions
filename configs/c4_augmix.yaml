@@ -1,0 +1,32 @@
+# =============================================================================
+# configs/c4_augmix.yaml —— C4 基础增强 + AugMix
+#
+# 定义（R20）：对同一张图并行施加 K 条增强链，用 Dirichlet 权重混合得到
+# mix1/mix2；总损失 = CE(y, p_orig) + λ_JSD · JSD(p_orig, p_mix1, p_mix2)。
+#
+# ⚠️ 全部超参必须从官方代码读取，不得凭记忆填写
+#    官方仓库：google-research/augmix（Apache-2.0，已核验存在，994 stars）
+#    见 docs/experimental_protocol.md 附录 A · P7
+#
+#    这里**故意把值留成 null**，而不是填一个"大概是这个数"的猜测。
+#    原因：如果用猜测的配置去复现别人的结果，失败时无法区分
+#          "实现写错了"和"参数猜错了"——这正是最难排查的一类问题。
+#    代价：在 T4 把值填上之前，任何使用本配置的代码都会因为 null 而**立即失败**，
+#          这是一件好事：错误暴露在最早的时刻。
+# =============================================================================
+
+extends: base.yaml
+
+experiment:
+  name: c4_augmix
+
+augmentation:
+  name: c4_augmix
+  mixup: null
+  augmix:
+    k: null             # 混合链数量（mixture width）
+    depth: null         # 每条链的增强操作数量
+    alpha: null         # Dirichlet 混合权重参数
+    severity: null      # 增强强度
+    jsd_weight: null    # 一致性损失权重 λ_JSD
+    _source: "google-research/augmix（Apache-2.0）；取值待抄录并注明文件路径与行号"

@@ -1,0 +1,25 @@
+# =============================================================================
+# configs/c3_mixup.yaml —— C3 基础增强 + MixUp
+#
+# 定义：在 C2 的基础上，对每个批次做凸组合
+#       x~ = λ·x_i + (1-λ)·x_j,  y~ = λ·y_i + (1-λ)·y_j,  λ ~ Beta(α, α)
+#       损失为软标签交叉熵。
+#
+# ⚠️ 待核实：α 的取值必须从 mixup 原论文（R16）的表格或官方代码确认，
+#    不得凭记忆填写。见 docs/experimental_protocol.md 附录 A · P6。
+#    因此下面对 alpha 暂时填 1.0 作为**占位**，并在 _status 中标记：
+#    T4 实现前必须核实并去掉 _status 字段。
+# =============================================================================
+
+extends: base.yaml
+
+experiment:
+  name: c3_mixup
+
+augmentation:
+  name: c3_mixup
+  mixup:
+    alpha: 1.0
+    prob: 1.0          # 每个 batch 都施加
+    _status: "PENDING：alpha=1.0 为占位值，须核实 R16 原文/官方代码后方可定稿"
+  augmix: null

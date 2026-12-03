@@ -1,0 +1,20 @@
+# =============================================================================
+# configs/c2_basic.yaml —— C2 基础数据增强
+#
+# 定义：RandomCrop(32, padding=4) + RandomHorizontalFlip(p=0.5)
+#       + ToTensor + Normalize
+#
+# 作用：这是 CIFAR 的**最小标准增强**，也是 C3/C4 的共同底座。
+#       C1 → C2 的差值回答"有没有增强"；
+#       C2 → C3/C4 的差值回答"哪种增强"（协议 §6.1 的嵌套设计）。
+# =============================================================================
+
+extends: base.yaml
+
+experiment:
+  name: c2_basic
+
+augmentation:
+  name: c2_basic
+  mixup: null
+  augmix: null

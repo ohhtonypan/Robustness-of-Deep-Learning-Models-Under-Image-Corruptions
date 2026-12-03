@@ -1,0 +1,53 @@
+# =============================================================================
+# pyproject.toml —— 项目元数据与打包配置
+#
+# 为什么要打包（而不是直接 `python src/train.py`）：
+#   `src` 是一个包。只有把它装进环境（`pip install -e .`），
+#   才能在任意工作目录下 `from src.config import load_config`。
+#   否则每次都要先 `cd` 到仓库根目录，或者手动改 sys.path——
+#   后者会让"代码在哪运行"变成隐式变量，违反可复现原则。
+#
+# 为什么依赖列表里**没有 torch / torchvision**：
+#   本项目的 torch 必须是从 PyTorch 的 CUDA wheel 索引装的
+#   （`requirements-cu126.txt`）。如果在这里声明 `torch`，
+#   `pip install .` 会从 PyPI 拉一个 **CPU 版本**顶掉 GPU 版本，
+#   而 `import torch` 依然成功——这个错误只在 `cuda_available` 为 False
+#   时才暴露（见 ENVIRONMENT_REPORT.md 的 B1）。
+#   所以这里刻意不声明，并在 README 中写清安装顺序。
+# =============================================================================
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robust-ml-image-corruption"
+version = "0.1.0"
+description = "Evaluating how data augmentation strategies affect ResNet robustness to image corruptions (CIFAR-10 / CIFAR-10-C)"
+readme = "README.md"
+requires-python = ">=3.12"
+# 许可证待定（发布前决定）；此处不写以免误导。见 README「许可证」一节。
+authors = [{ name = "tony" }]
+keywords = ["robustness", "corruption", "cifar-10-c", "data-augmentation", "augmix", "mixup"]
+
+# 见文件头说明：torch / torchvision 不在此声明
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.0",
+    "PyYAML>=6.0",
+    "matplotlib>=3.9",
+    "scikit-learn>=1.3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+# 笔记本仅为探索用途，不是可复现流程的一部分（见 notebooks/README）
+notebook = ["jupyterlab", "ipykernel"]
+
+[project.urls]
+Documentation = "docs/literature_review.md"
+Protocol = "docs/experimental_protocol.md"
+
+[tool.setuptools]
+# 与项目目录约定保持一致：src/ 即包名
+packages = ["src"]
