@@ -239,8 +239,16 @@ class TestApplyOverrides:
         cfg = _apply_overrides(self.base_cfg(), self.parse(["--smoke"]))
         assert cfg["train"]["epochs"] == 2
         assert cfg["train"]["batch_size"] <= 64
-        assert cfg["data"]["num_workers"] == 0
         assert cfg["debug"]["limit_train"] == 512
+
+    def test_smoke_keeps_multiprocessing_enabled(self) -> None:
+        """smoke test 必须覆盖真实的 DataLoader 多进程路径。
+
+        回归测试：最初 smoke 把 num_workers 设成 0，结果漏掉了 Windows
+        spawn 下"worker_init_fn 不可 pickle"的致命错误，直到正式训练才暴露。
+        """
+        cfg = _apply_overrides(self.base_cfg(), self.parse(["--smoke"]))
+        assert cfg["data"]["num_workers"] >= 1
 
     def test_learning_rate_is_not_overridable_by_cli(self) -> None:
         """lr 只能来自配置文件，这样每份配置都能被指纹化与审查。
@@ -254,6 +262,56 @@ class TestApplyOverrides:
         cfg = self.base_cfg()
         _apply_overrides(cfg, self.parse(["--seed", "9"]))
         assert cfg["experiment"]["seed"] == 0, "输入配置被就地修改了"
+
+
+# ---------------------------------------------------------------------------
+# DataLoader worker：必须能被 pickle 跨进程传过去
+# ---------------------------------------------------------------------------
+class TestWorkerInitFn:
+    def test_is_module_level_and_picklable(self) -> None:
+        """回归测试：worker_init_fn 不能是闭包。
+
+        Windows 上用 spawn 启动 DataLoader worker，父进程要把
+        worker_init_fn **pickle** 之后传给子进程。若它定义在函数内部，
+        pickle 会失败并报：
+            AttributeError: Can't get local object '...<locals>._worker_init'
+        这条测试 1 毫秒内就能抓住那类错误，不必等一次真实训练。
+        """
+        import pickle
+
+        from src.train import worker_init_fn
+
+        restored = pickle.loads(pickle.dumps(worker_init_fn))
+        assert restored is worker_init_fn
+
+    def test_sets_numpy_seed_deterministically(self) -> None:
+        import numpy as np
+
+        from src.train import worker_init_fn
+
+        torch.manual_seed(123)
+        worker_init_fn(0)
+        first = np.random.rand(3)
+
+        torch.manual_seed(123)
+        worker_init_fn(0)
+        second = np.random.rand(3)
+
+        assert np.array_equal(first, second)
+
+    def test_different_worker_ids_differ(self) -> None:
+        import numpy as np
+
+        from src.train import worker_init_fn
+
+        torch.manual_seed(123)
+        worker_init_fn(0)
+        a = np.random.rand(3)
+        torch.manual_seed(123)
+        worker_init_fn(1)
+        b = np.random.rand(3)
+
+        assert not np.array_equal(a, b)
 
 
 # ---------------------------------------------------------------------------

@@ -271,6 +271,70 @@ def load_cifar10(
     return CIFAR10(root=str(root), train=train, download=download)
 
 
+class TensorCIFARSubset(Dataset):
+    """基于内存张量的数据集，用纯张量操作完成增强。
+
+    为什么需要这个类（性能决定）
+    ---------------------------
+    实测：用 torchvision 的 PIL 变换 + `num_workers=0` 时，CIFAR-10 上
+    ResNet-18 训练约 **63 秒/epoch**，而 GPU 本身的能力只需约 38 秒。
+    也就是说 GPU 有近一半时间在等 PIL 解码与 32×32 的小图变换。
+
+    原因很直接：CIFAR-10 的图只有 32×32，每次 `PIL.Image` -> `ToTensor`
+    的固定开销远大于像素处理本身。而整个数据集只有 150 MB，
+    完全可以整体放进内存，用张量切片完成"随机裁剪 + 水平翻转"。
+
+    等价性
+    ------
+    与 `RandomCrop(32, padding=4) + RandomHorizontalFlip(0.5)` 的分布一致：
+    先零填充到 40×40，再随机取 32×32 的窗口（偏移 0..8），
+    以 0.5 概率沿宽度翻转。
+
+    内存占用：训练集 45,000 × 3 × 32 × 32 uint8 ≈ 132 MB。
+    """
+
+    def __init__(
+        self,
+        images: np.ndarray,
+        targets: np.ndarray,
+        mean: list[float] | tuple[float, ...],
+        std: list[float] | tuple[float, ...],
+        train: bool,
+    ) -> None:
+        # 只拷贝一次，之后常驻内存
+        self.images = torch.from_numpy(np.ascontiguousarray(images))  # (N,32,32,3) uint8
+        self.targets = torch.as_tensor(targets, dtype=torch.long)
+        if len(self.images) != len(self.targets):
+            raise ValueError(f"图像数 {len(self.images)} 与标签数 {len(self.targets)} 不一致")
+
+        self.train = train
+        self.mean = torch.tensor([float(v) for v in mean]).view(3, 1, 1)
+        self.std = torch.tensor([float(v) for v in std]).view(3, 1, 1)
+
+        # 便于审计脚本读取原始索引（与 TransformSubset 保持一致的属性名）
+        self.indices = np.arange(len(self.images))
+
+    def __len__(self) -> int:
+        return int(self.images.shape[0])
+
+    def __getitem__(self, index: int):
+        # (32,32,3) uint8 -> (3,32,32) uint8
+        image = self.images[index].permute(2, 0, 1)
+
+        if self.train:
+            # 零填充到 40x40，再随机裁回 32x32（等价于 padding=4 的 RandomCrop）
+            image = torch.nn.functional.pad(image, (4, 4, 4, 4))
+            top = int(torch.randint(0, 9, (1,)))
+            left = int(torch.randint(0, 9, (1,)))
+            image = image[:, top:top + 32, left:left + 32]
+            if bool(torch.rand(1) < 0.5):
+                image = torch.flip(image, dims=(2,))
+
+        image = image.to(torch.float32).div_(255.0)
+        image = (image - self.mean) / self.std
+        return image, int(self.targets[index])
+
+
 # ---------------------------------------------------------------------------
 # 5. 子集 + 变换的组合，以及一次性的数据集装配
 # ---------------------------------------------------------------------------
@@ -351,16 +415,15 @@ def load_or_compute_norm_stats(
 
 def prepare_datasets(
     root: str | Path,
-    train_transform,
-    eval_transform,
     stats: dict[str, list[float]],
+    condition: str,
     val_size: int = 5_000,
     download: bool = False,
     limit_train: int | None = None,
     limit_val: int | None = None,
     limit_test: int | None = None,
 ) -> dict:
-    """一次性装配 train / val / test 三个 split。
+    """一次性装配 train / val / test 三个 split（基于内存张量）。
 
     这是 `src/train.py` 唯一需要的入口：它保证"划分一次、处处一致"，
     避免训练脚本与评测脚本各自切分导致不一致。
@@ -368,8 +431,8 @@ def prepare_datasets(
     参数
     ----
     root : 数据根目录。
-    train_transform, eval_transform : 由 `build_transforms` 得到。
     stats : 归一化统计量（由 `load_or_compute_norm_stats` 得到）。
+    condition : 实验条件名；只有 C2/C3/C4 的训练集启用增强，C1 不启用。
     val_size : 从训练集切出的验证集大小。
     download : 是否允许下载。
     limit_* : 调试用。限制各 split 的样本数，`None` 表示不限制。
@@ -381,12 +444,20 @@ def prepare_datasets(
     "数据划分的差异"，无法单独归因于初始化/数据顺序。
     协议 §3.1 要求四个条件共用同一套划分，因此划分种子必须与实验种子解耦。
 
+    关于增强
+    --------
+    增强由 `TensorCIFARSubset(train=True)` 在 `__getitem__` 中完成，
+    与 `build_transforms` 的分布等价（见该类文档）。
+    验证集与测试集**永远不增强**（协议 §3.2 L4）。
+
     返回
     ----
     {"train": Dataset, "val": Dataset, "test": Dataset,
      "stats": {...}, "sizes": {"train": int, "val": int, "test": int}}
     """
-    # 取不带 transform 的原始数据集（transform 由各个子集分别施加）
+    if condition not in CONDITIONS:
+        raise ValueError(f"未知条件 {condition!r}；可用: {list(CONDITIONS)}")
+
     raw_train = load_cifar10(root, train=True, download=download)
     raw_test = load_cifar10(root, train=False, download=download)
 
@@ -402,10 +473,20 @@ def prepare_datasets(
     if limit_test is not None:
         test_idx = test_idx[:limit_test]
 
+    mean, std = stats["mean"], stats["std"]
+    test_targets = np.asarray(raw_test.targets)
+
     datasets = {
-        "train": TransformSubset(raw_train, train_idx, train_transform),
-        "val": TransformSubset(raw_train, val_idx, eval_transform),
-        "test": TransformSubset(raw_test, test_idx, eval_transform),
+        "train": TensorCIFARSubset(
+            raw_train.data[train_idx], targets[train_idx], mean, std,
+            train=(condition in _AUGMENTED_CONDITIONS),
+        ),
+        "val": TensorCIFARSubset(
+            raw_train.data[val_idx], targets[val_idx], mean, std, train=False,
+        ),
+        "test": TensorCIFARSubset(
+            raw_test.data[test_idx], test_targets[test_idx], mean, std, train=False,
+        ),
     }
     return {
         "train": datasets["train"],
@@ -413,6 +494,8 @@ def prepare_datasets(
         "test": datasets["test"],
         "stats": stats,
         "sizes": {k: len(v) for k, v in datasets.items()},
+        # 保留原始索引，供泄漏审计使用
+        "indices": {"train": train_idx, "val": val_idx, "test": test_idx},
     }
 
 

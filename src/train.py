@@ -44,12 +44,13 @@ from typing import Any
 if __package__ in (None, ""):  # pragma: no cover
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import numpy as np
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
 
 from src.config import config_fingerprint, describe, load_config, resolve_paths, save_config
-from src.data import CONDITIONS, build_transforms, load_or_compute_norm_stats, prepare_datasets
+from src.data import CONDITIONS, load_or_compute_norm_stats, prepare_datasets
 from src.models import build_model, count_parameters
 from src.utils import (
     append_csv_row,
@@ -124,6 +125,28 @@ def build_criterion(train_cfg: dict[str, Any]) -> nn.Module:
     return nn.CrossEntropyLoss(label_smoothing=float(train_cfg.get("label_smoothing", 0.0)))
 
 
+def worker_init_fn(worker_id: int) -> None:
+    """DataLoader worker 的种子初始化。
+
+    ⚠️ 必须是**模块级函数**，不能定义在 `build_dataloaders` 内部。
+
+    原因：Windows 上 DataLoader 用 spawn 启动 worker，父进程需要把
+    `worker_init_fn` 通过 pickle 传给子进程。定义在函数内部的闭包
+    （local function）**无法被 pickle**，会直接报：
+
+        AttributeError: Can't get local object 'build_dataloaders.<locals>._worker_init'
+
+    开发过程中真实踩到了这个坑：smoke test 用 num_workers=0 跑通了，
+    换成 num_workers=4 立刻失败。所以 smoke test 也应覆盖多进程路径，
+    并且 `tests/test_train.py` 里有一条 pickle 往返测试守着。
+
+    作用：每个 worker 基于 torch 分配的 base_seed 派生自己的 numpy 种子，
+    保证"同种子 + 同 worker 数"时数据增强序列可复现。
+    """
+    base = torch.initial_seed() % (2**32)
+    np.random.seed((base + worker_id) % (2**32))
+
+
 def build_dataloaders(
     datasets: dict,
     train_cfg: dict[str, Any],
@@ -142,21 +165,18 @@ def build_dataloaders(
     num_workers = int(data_cfg.get("num_workers", 0))
     pin_memory = bool(data_cfg.get("pin_memory", True)) and torch.cuda.is_available()
 
-    def _worker_init(worker_id: int) -> None:  # pragma: no cover - 在子进程中运行
-        # 每个 worker 基于 torch 的 base_seed 派生自己的种子
-        base = torch.initial_seed() % (2**32)
-        import numpy as _np
-
-        _np.random.seed((base + worker_id) % (2**32))
-
     generator = torch.Generator()
     generator.manual_seed(seed)
 
     common = dict(
         num_workers=num_workers,
         pin_memory=pin_memory,
-        persistent_workers=num_workers > 0,
-        worker_init_fn=_worker_init if num_workers > 0 else None,
+        # persistent_workers=True 会保活 worker。在 Windows + spawn 下，
+        # 主进程退出时若 worker 仍持有 IPC 句柄，偶发卡在关闭阶段。
+        # 而 CIFAR-10 每个 epoch 只有 ~350 个 batch，重建 worker 的代价
+        # （约 1-2 秒）可以接受，因此默认关闭。
+        persistent_workers=bool(data_cfg.get("persistent_workers", False)) and num_workers > 0,
+        worker_init_fn=worker_init_fn if num_workers > 0 else None,
     )
 
     return {
@@ -290,6 +310,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--limit-train", type=int, default=None, help="限制训练样本数（调试）")
     parser.add_argument("--limit-val", type=int, default=None, help="限制验证样本数（调试）")
     parser.add_argument("--limit-test", type=int, default=None, help="限制测试样本数（调试）")
+    parser.add_argument("--num-workers", type=int, default=None,
+                        help="覆盖 data.num_workers（0 表示主进程加载，无多进程开销）")
     return parser
 
 
@@ -309,9 +331,14 @@ def _apply_overrides(cfg: dict[str, Any], args: argparse.Namespace) -> dict[str,
     if args.smoke:
         cfg["train"]["epochs"] = 2
         cfg["train"]["batch_size"] = min(64, int(cfg["train"]["batch_size"]))
-        cfg["data"]["num_workers"] = 0          # 小数据下 spawn 开销更大
-        cfg["data"]["num_workers_override_reason"] = "smoke"
+        # smoke 默认走 2 个 worker，以覆盖真实的多进程路径
+        # （曾经用 0，漏掉了 Windows spawn 下 worker_init_fn 不可 pickle 的错误）。
+        cfg["data"]["num_workers"] = min(2, int(cfg["data"].get("num_workers", 0)))
         cfg["debug"] = {"limit_train": 512, "limit_val": 256, "limit_test": 1000}
+
+    # 显式的 --num-workers 优先级最高，便于在 smoke 之外单独测试 worker 数
+    if args.num_workers is not None:
+        cfg["data"]["num_workers"] = int(args.num_workers)
 
     for key, value in (
         ("limit_train", args.limit_train),
@@ -411,12 +438,10 @@ def main(argv: list[str] | None = None) -> int:
         logger.error("请在首次运行时加 --download，或参见 data/README.md")
         raise
 
-    train_tf, eval_tf = build_transforms(condition, stats["mean"], stats["std"])
     bundle = prepare_datasets(
         root=cfg["data"]["root"],
-        train_transform=train_tf,
-        eval_transform=eval_tf,
         stats=stats,
+        condition=condition,
         val_size=int(cfg["data"]["val_size"]),
         download=args.download,
         limit_train=debug.get("limit_train"),
@@ -430,6 +455,21 @@ def main(argv: list[str] | None = None) -> int:
                 [round(v, 4) for v in bundle["stats"]["std"]])
 
     loaders = build_dataloaders(bundle, cfg["train"], cfg["data"], seed)
+
+    # ---- 小样本时的 BatchNorm 警告 ----
+    # BatchNorm 在训练时用 batch 统计量（所以训练是正常的），
+    # 但在 eval 时用**滑动平均统计量**。后者的更新速率是 momentum=0.1，
+    # 大约需要上百个 batch 才能接近真实分布。
+    # 若训练 batch 数太少（例如 smoke test），滑动统计量严重欠拟合，
+    # eval 时的激活会被错误放大，表现为 loss 异常巨大、准确率等于随机。
+    n_train_batches = len(loaders["train"])
+    if n_train_batches < 50:
+        logger.warning(
+            "训练集只有 %d 个 batch。BatchNorm 的滑动统计量需要约上百个 batch 才能收敛，"
+            "因此本次运行的**验证/测试 loss 与准确率没有意义**（通常会看到异常大的 loss）。"
+            "这只用于验证流程是否跑通，不可用于任何科学结论。",
+            n_train_batches,
+        )
 
     # ---- 模型 / 损失 / 优化器 / 调度器 ----
     model = build_model(cfg["model"]["name"], num_classes=int(cfg["model"]["num_classes"]))

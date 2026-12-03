@@ -120,7 +120,7 @@ def main() -> int:
           f"mean={tensor.mean():.3f} std={tensor.std():.3f}")
 
     bundle = prepare_datasets(
-        root=root, train_transform=train_tf, eval_transform=eval_tf, stats=stats,
+        root=root, stats=stats, condition="c2_basic",
         val_size=5000, download=False,
     )
     print(f"  split 大小: {bundle['sizes']}")
@@ -142,43 +142,55 @@ def main() -> int:
     check("val 大小 == 5,000", bundle["sizes"]["val"] == 5_000, str(bundle["sizes"]["val"]))
     check("test 大小 == 10,000", bundle["sizes"]["test"] == 10_000, str(bundle["sizes"]["test"]))
 
-    train_ids = set(bundle["train"].indices.tolist())
-    val_ids = set(bundle["val"].indices.tolist())
+    train_ids = set(bundle["indices"]["train"].tolist())
+    val_ids = set(bundle["indices"]["val"].tolist())
     check("train ∩ val == 空集", len(train_ids & val_ids) == 0, f"交集 {len(train_ids & val_ids)} 个")
     check("train ∪ val 覆盖全部 50,000 训练样本",
           len(train_ids | val_ids) == 50_000, f"并集 {len(train_ids | val_ids)} 个")
 
-    val_labels = labels_all[bundle["val"].indices]
+    val_labels = labels_all[bundle["indices"]["val"]]
     val_counts = np.bincount(val_labels, minlength=10)
     check("验证集分层均衡（每类 500）", val_counts.tolist() == [500] * 10, str(val_counts.tolist()))
 
-    # 变换隔离：val 用 eval 变换，必须确定性
-    val_tf_source = bundle["val"].transform
-    a = val_tf_source(image)
-    b = val_tf_source(image)
-    check("验证集变换是确定性的", bool(torch.equal(a, b)))
+    # 变换隔离：val 必须是确定性的（同一索引两次取样完全一致）
+    a, _ = bundle["val"][0]
+    b, _ = bundle["val"][0]
+    check("验证集取样是确定性的", bool(torch.equal(a, b)))
 
-    # 训练集变换必须**不是**确定性的（否则等于没增强）
-    train_tf_source = bundle["train"].transform
-    outs = [train_tf_source(image) for _ in range(8)]
+    # 训练集必须**不是**确定性的（否则等于没增强）
+    outs = [bundle["train"][0][0] for _ in range(8)]
     all_same = all(torch.equal(outs[0], o) for o in outs[1:])
-    check("训练集变换是随机的（8 次采样不完全相同）", not all_same)
+    check("训练集取样是随机的（8 次不完全相同）", not all_same)
 
-    # C1 条件：训练变换必须与验证变换等价
-    c1_train, c1_eval = build_transforms("c1_none", stats["mean"], stats["std"])
-    check("C1 的训练变换与评估变换是同一对象", c1_train is c1_eval)
+    # C1：训练集不增强，同一索引两次取样必须完全一致
+    c1_bundle = prepare_datasets(root=root, stats=stats, condition="c1_none",
+                                val_size=5000, download=False)
+    c1a, _ = c1_bundle["train"][0]
+    c1b, _ = c1_bundle["train"][0]
+    check("C1 的训练取样与评估等价（确定性）", bool(torch.equal(c1a, c1b)))
 
-    # 归一化后应在训练集上近似零均值单位方差
-    normalized = [bundle["train"][i][0] for i in range(200)]
-    batch = torch.stack(normalized)
-    per_channel_mean = batch.mean(dim=[0, 2, 3])
-    per_channel_std = batch.std(dim=[0, 2, 3])
-    check("归一化后通道均值接近 0（|mean| < 0.25）",
-          bool((per_channel_mean.abs() < 0.25).all()),
-          f"{[round(float(v),3) for v in per_channel_mean]}")
-    check("归一化后通道标准差接近 1（0.85~1.15）",
-          bool(((per_channel_std > 0.85) & (per_channel_std < 1.15)).all()),
-          f"{[round(float(v),3) for v in per_channel_std]}")
+    # ---- 归一化是否正确：必须用**评估变换**（无增强）来检查 ----
+    # 教训：最初这里用的是训练变换，结果均值是 -0.28，被判定为"失败"。
+    # 但那不是 bug —— RandomCrop(32, padding=4) 会在四周补 0（黑边），
+    # 裁剪窗口随机移动时约 20%-25% 的像素来自这块补丁，
+    # 而 0 在归一化空间里是 (0-mean)/std ≈ -1.99，所以均值自然被拉低。
+    # 这是 CIFAR 标准增强的预期行为，不是归一化算错了。
+    eval_batch = torch.stack([bundle["val"][i][0] for i in range(500)])
+    eval_mean = eval_batch.mean(dim=[0, 2, 3])
+    eval_std = eval_batch.std(dim=[0, 2, 3])
+    check("验证集（无增强）归一化后通道均值≈0", bool((eval_mean.abs() < 0.05).all()),
+          f"{[round(float(v), 4) for v in eval_mean]}")
+    check("验证集（无增强）归一化后通道标准差≈1",
+          bool(((eval_std > 0.97) & (eval_std < 1.03)).all()),
+          f"{[round(float(v), 4) for v in eval_std]}")
+
+    # ---- 训练变换的分布会因零填充而偏移：这是预期行为，仅作说明 ----
+    train_batch = torch.stack([bundle["train"][i][0] for i in range(200)])
+    train_mean = train_batch.mean(dim=[0, 2, 3])
+    print(f"  [INFO] 训练变换（含随机裁剪零填充）后通道均值 = "
+          f"{[round(float(v), 3) for v in train_mean]}")
+    print("         该值偏离 0 是 RandomCrop(padding=4) 补 0 造成的，属预期；"
+          "不参与判定。")
 
     # ---------------------------------------------------------------- 汇总
     section("汇总")
